@@ -66,11 +66,15 @@ if os.path.exists(tp):
 
 # ===== Excel pemetaan =====
 xlsx_path = None
+lb_path = None
 try:
     sys.path.insert(0, AKAR)
     import excel as _excel
     xlsx_path = _excel.jana(INDUK, os.path.join(AKAR, 'pemetaan_topikal.xlsx'))
     print('Siap: pemetaan_topikal.xlsx')
+    import lembaran_bengkel as _lb
+    lb_path = _lb.jana(INDUK, os.path.join(AKAR, 'lembaran_bengkel_SBP.xlsx'))
+    print('Siap: lembaran_bengkel_SBP.xlsx')
 except ImportError as e:
     print('Amaran: Excel tidak dijana (perlukan openpyxl):', e)
 
@@ -156,6 +160,10 @@ if os.path.exists(th):
     if xlsx_path:
         with open(xlsx_path, 'rb') as fh: xb = base64.b64encode(fh.read()).decode('ascii')
     hub = hub.replace('__B64_XLSX__', xb)
+    lbb = ''
+    if lb_path:
+        with open(lb_path, 'rb') as fh: lbb = base64.b64encode(fh.read()).decode('ascii')
+    hub = hub.replace('__B64_LEMBARAN__', lbb)
     hub = hub.replace('__B64_PEMB__', base64.b64encode(pers_html.encode('utf-8')).decode('ascii'))
     with open(os.path.join(AKAR, 'pemetaan_topikal.html'), 'w', encoding='utf-8') as fh:
         fh.write(hub)

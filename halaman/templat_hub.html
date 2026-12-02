@@ -254,6 +254,8 @@ tr.tot td,tr.tot th{font-weight:800;border-top:2px solid var(--line)}
 details.kt{margin:10px 0}
 details.kt>summary{cursor:pointer;font-weight:700;font-size:14px;padding:6px 0}
 details.kt table{font-size:13px}
+.lbk{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-radius:14px;padding:14px 16px;margin:6px 0 16px;border:1px dashed color-mix(in srgb,#1d6f42 55%,transparent);background:color-mix(in srgb,#1d6f42 7%,transparent)}
+.lbk>div{flex:1 1 320px}.lbk p{margin:4px 0;font-size:14px}.lbk .nx{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -353,6 +355,13 @@ details.kt table{font-size:13px}
       <p class="pbn">SP Matematik ikut Bidang Pembelajaran DSKP bab masing-masing [DSKP]. SP Matematik Tambahan dipadankan: Algebra dan Kalkulus ke Perkaitan dan Algebra, Geometri dan Trigonometri ke Sukatan dan Geometri, Statistik ke Statistik dan Kebarangkalian [INFERENS]. AM4 dan AM5 termasuk bab elektif. Sel berwarna: 40% atau lebih.</p>
       <details class="kt"><summary>Pemberatan mengikut lensa Matematik Tambahan (__S_BIDAM__ bidang projek)</summary><div class="tw">__PEMBERATAN_AM__</div>
       <p class="pbn">Bidang projek pada aras rantaian. Statistik T4 tinggi kerana Set, Logik dan Rangkaian diletak dalam Statistik dalam lensa ini.</p></details>
+
+      <div class="lbk">
+        <div><b>Lembaran kerja bengkel (draf pra-isi)</b>
+          <p>Fail .xlsx mengikut templat bengkel: helaian TINGKATAN 1 hingga 5 dengan lajur Tingkatan, Bidang, Tajuk, Anggaran Masa (jam) dan Hubung kait dengan topik Matematik Tambahan, serta helaian Nota. Import ke Google Sheet bengkel melalui Fail &gt; Import.</p>
+          <p class="nx"><b>Anggaran Masa</b> ialah cadangan <span class="tag i">INFERENS</span>: jam setahun dibahagi mengikut bilangan SP tajuk. Jam setahun T4 dan T5 = 112 jam (DSKP); bagi T1 hingga T3 DSKP tidak menyatakannya, jadi 112 ialah andaian dalam sel input biru yang boleh diubah.</p></div>
+        <button type="button" class="xl" data-lembaran>Muat turun lembaran bengkel</button>
+      </div>
 
       <h3>Perbincangan akhir bengkel</h3>
       <div class="hasil">
@@ -532,6 +541,7 @@ details.kt table{font-size:13px}
 <div class="view" id="v-pembentangan"><iframe id="f-pembentangan" title="Pembentangan" allow="fullscreen" allowfullscreen loading="lazy"></iframe></div>
 
 <script type="text/plain" id="b64-xlsx">__B64_XLSX__</script>
+<script type="text/plain" id="b64-lembaran">__B64_LEMBARAN__</script>
 <script type="text/plain" id="b64-peta">__B64_PETA__</script>
 <script type="text/plain" id="b64-pembentangan">__B64_PEMB__</script>
 <script>
@@ -569,13 +579,15 @@ document.addEventListener('pt-lensa',syncLensa);
 window.addEventListener('message',e=>{if(e.data&&e.data.type==='pt-lensa'&&['bk','am'].includes(e.data.v))ptLensa.set(e.data.v,true)});
 ['peta','pembentangan'].forEach(k=>document.getElementById('f-'+k).addEventListener('load',syncLensa));
 syncLensa();
-function muatTurunExcel(){
-  const s=document.getElementById('b64-xlsx').textContent.trim();if(!s){alert('Fail Excel tidak dijana semasa bina.');return}
+function muatTurunExcel(id,nama){
+  id=typeof id==='string'?id:'b64-xlsx';nama=nama||'pemetaan_topikal.xlsx';
+  const s=document.getElementById(id).textContent.trim();if(!s){alert('Fail Excel tidak dijana semasa bina.');return}
   const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
   const url=URL.createObjectURL(new Blob([u],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-  const a=document.createElement('a');a.href=url;a.download='pemetaan_topikal.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  const a=document.createElement('a');a.href=url;a.download=nama;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
-document.getElementById('b-xlsx').addEventListener('click',muatTurunExcel);
+document.getElementById('b-xlsx').addEventListener('click',()=>muatTurunExcel());
+document.querySelectorAll('[data-lembaran]').forEach(b=>b.addEventListener('click',()=>muatTurunExcel('b64-lembaran','lembaran_bengkel_SBP.xlsx')));
 if(!document.getElementById('b64-xlsx').textContent.trim())document.getElementById('b-xlsx').disabled=true;
 window.addEventListener('message',e=>{if(e.data&&e.data.type==='pt-xlsx')muatTurunExcel()});
 window.addEventListener('hashchange',route);
