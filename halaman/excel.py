@@ -58,6 +58,25 @@ def _helaian(wb, nama, baris, lajur=None, lebar=None, isi=None):
     return ws
 
 
+PB_COLS = ['M1', 'M2', 'M3', 'M4', 'M5', 'AM4', 'AM5']
+
+
+def pemberatan(inv, kel):
+    """Bilangan SP mengikut bidang projek dan tingkatan (proksi pemberatan, [INFERENS])."""
+    K = {k['id_sk']: k for k in kel}
+    c, tot = {}, {x: 0 for x in PB_COLS}
+    for r in inv:
+        s = re.sub(r'-SP(\d+\.\d+)\.\d+$', r'-SK\1', r['id_nod'])
+        col = s.split('-')[0]
+        b = K.get(s, {}).get('bidang', '(tiada)')
+        c[(b, col)] = c.get((b, col), 0) + 1
+        tot[col] = tot.get(col, 0) + 1
+    bid = []
+    for k in kel:
+        if k['bidang'] not in bid: bid.append(k['bidang'])
+    return bid, c, tot
+
+
 def jana(induk, keluar):
     rd = lambda n: _baca(induk, n) or []
     inv = []
@@ -103,6 +122,7 @@ def jana(induk, keluar):
         ('', ''),
         ('Helaian', 'sub'),
         ('Rantaian x Tingkatan: setiap rantaian konsep dengan SK bagi M1 hingga M5, AM4, AM5, penanda Mula baharu dan Jeda, serta subtajuk DK2027 T1.', ''),
+        ('Pemberatan Bidang: bilangan dan peratus SP mengikut bidang projek dan tingkatan; proksi [INFERENS], bukan jam atau wajaran rasmi.', ''),
         ('SK: %d Standard Kandungan dengan kelompok, rantaian konsep, peranan, kemahiran, bidang projek dan bidang DSKP.' % len(kel), ''),
         ('SP KSSM: %d Standard Pembelajaran.' % len(inv), ''),
         ('Pautan: %d pautan SP Matematik ke SP Matematik Tambahan (sasaran sentiasa SP Matematik Tambahan).' % len(pau), ''),
@@ -119,6 +139,9 @@ def jana(induk, keluar):
         ('[DSKP] ada dalam dokumen kurikulum. [INFERENS] rumusan projek; perlu disahkan guru. Kelompok, rantaian konsep, nama bidang projek, penanda dan kesan DK27 ialah [INFERENS].', ''),
         ('Jenis hubungan: SAMBUNGAN, GENERALISASI, ALAT, NOTASI, TIADA PRASYARAT.', ''),
         ('Mula baharu: rantaian tanpa nod Matematik dan tanpa pautan kuat bukan-ALAT daripada Matematik. Jeda: tingkatan kosong antara dua kemunculan; kekosongan kurikulum, bukan bukti murid lupa.', ''),
+        ('', ''),
+        ('Hasil utama bengkel', 'sub'),
+        ('1. Matriks Pemetaan DSKP: helaian Rantaian x Tingkatan. 2. Klasifikasi Topik Prasyarat: helaian Pautan (jenis, kekuatan) dan Pautan warisan DK27. 3. Analisis Pemberatan Bidang: helaian Pemberatan Bidang. 4. Kerangka Pentaksiran SBP: di luar data fail ini.', ''),
         ('', ''),
         ('Had', 'sub'),
         ('Data belum diaudit sepenuhnya. Lajur perlu_semak_visual = Y bermaksud teks belum disemak lawan imej PDF. Pautan berkeyakinan rendah perlu disahkan guru.', ''),
@@ -143,6 +166,28 @@ def jana(induk, keluar):
 
     lb = {c: 34 for c in COLS}; lb.update({'Kelompok': 22, 'Rantaian konsep': 30, 'Bidang': 13, 'Mula baharu': 10, 'Jeda': 10, 'M1 DK2027': 34})
     _helaian(wb, 'Rantaian x Tingkatan', rows, lebar=lb, isi=isi_matriks)
+    bid, pc, ptot = pemberatan(inv, kel)
+    prow = []
+    for b in bid:
+        o = {'Bidang': b}
+        for x in PB_COLS:
+            n = pc.get((b, x), 0)
+            o[x + ' SP'] = n
+            o[x + ' %'] = round(100 * n / ptot[x], 1) if ptot[x] else 0
+        prow.append(o)
+    o = {'Bidang': 'Jumlah'}
+    for x in PB_COLS:
+        o[x + ' SP'] = ptot[x]; o[x + ' %'] = 100
+    prow.append(o)
+
+    def isi_pb(w, lajur):
+        for row in w.iter_rows(min_row=2):
+            for c in row:
+                if lajur[c.column - 1].endswith('%') and isinstance(c.value, (int, float)) and c.value >= 40 and row[0].value != 'Jumlah':
+                    c.fill = FLAG_FILL
+        n = w.max_row + 2
+        w.cell(row=n, column=1, value='[INFERENS] Bilangan SP ialah proksi pemberatan, bukan jam atau wajaran rasmi. Bidang ialah bidang projek pada aras rantaian; Set, Logik dan Rangkaian dikira dalam Statistik. AM4 termasuk bab elektif (Penyelesaian Segi Tiga, Nombor Indeks) dan AM5 termasuk bab elektif (Pengaturcaraan Linear, Kinematik). Sel kuning: 40 peratus atau lebih.')
+    _helaian(wb, 'Pemberatan Bidang', prow, isi=isi_pb)
     _helaian(wb, 'SK', kel)
     _helaian(wb, 'SP KSSM', inv, lebar={'standard_pembelajaran': 60, 'catatan': 60})
     _helaian(wb, 'Pautan', pau)

@@ -102,6 +102,17 @@ if os.path.exists(th):
         li = ''.join('<li><span><code>' + _h.escape(r['rantaian'].split(' ')[0]) + '</code> ' + _h.escape(r['rantaian'].split(' ', 1)[1] if ' ' in r['rantaian'] else '') +
                       '</span><em>' + _h.escape(r['bidang']) + ' &middot; ' + str(sum(len(r['cells'][c]) for c in COLS)) + ' SK</em></li>' for r in rows)
         kt.append('<div class="kg" style="background:hsla(%d,60%%,55%%,.10)"><h4>%s</h4><ul>%s</ul></div>' % (hue, _h.escape(kname), li))
+    import excel as _ex
+    pb_bid, pb_c, pb_tot = _ex.pemberatan(inv, kel)
+    pbh = ['<table class="pb"><thead><tr><th>Bidang</th>' + ''.join('<th>%s</th>' % x for x in _ex.PB_COLS) + '</tr></thead><tbody>']
+    for b in pb_bid:
+        cells = ''
+        for x in _ex.PB_COLS:
+            n = pb_c.get((b, x), 0); pct = 100 * n / pb_tot[x] if pb_tot[x] else 0
+            cells += '<td%s><span class="pbv" style="--p:%.0f%%"><b>%.0f%%</b><small>%d SP</small></span></td>' % (' class="hi"' if pct >= 40 else '', pct, pct, n)
+        pbh.append('<tr><th>%s</th>%s</tr>' % (_h.escape(b), cells))
+    pbh.append('<tr class="tot"><th>Jumlah SP</th>' + ''.join('<td>%d</td>' % pb_tot[x] for x in _ex.PB_COLS) + '</tr></tbody></table>')
+    pb_html = ''.join(pbh)
     rep = {
         '__S_SP__': str(len(inv)), '__S_SK__': str(len(kel)), '__S_KEL__': str(len(kel_g)), '__S_BEN__': str(len(mx)),
         '__S_BID__': str(len({r['bidang'] for r in mx})), '__S_PAU__': str(len(pall)),
@@ -111,6 +122,7 @@ if os.path.exists(th):
         '__M_MULA__': str(len(mula)), '__M_MULALIST__': ', '.join(mula), '__M_JEDA__': str(jeda),
         '__H_Y__': str(sum(1 for r in inv if r['perlu_semak_visual'] == 'Y')), '__H_LOW__': str(sum(1 for l in pall if l['keyakinan'] == 'rendah')),
         '__KTABLE__': ''.join(kt),
+        '__PEMBERATAN__': pb_html,
     }
     for k, v in rep.items():
         assert k in hub, k

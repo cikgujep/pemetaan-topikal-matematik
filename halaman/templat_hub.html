@@ -218,6 +218,29 @@ tbody tr:hover{background:color-mix(in srgb,var(--m) 8%,transparent)}
 .objn{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--m),var(--am))}
 .rv.in .objc{animation:pop .45s ease both}
 .rv.in .objc:nth-child(2){animation-delay:.08s}.rv.in .objc:nth-child(3){animation-delay:.16s}
+
+/* Hasil dan perbincangan bengkel */
+.hasil{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:10px 0 16px}
+.hs{border-radius:14px;padding:14px 16px;border:1px solid var(--line);background:color-mix(in srgb,var(--solid) 55%,transparent);display:flex;flex-direction:column;transition:transform .25s ease,box-shadow .25s ease}
+.hs:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.12)}
+.hs b{font-size:15px;margin:6px 0 2px}
+.hs p{margin:4px 0;font-size:14px}
+.hs .nx{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px;margin-top:auto}
+.st{align-self:flex-start;font-size:11px;font-weight:800;border-radius:999px;padding:2px 10px;border:1.5px solid}
+.st.ok{color:var(--dk);border-color:var(--dk);background:color-mix(in srgb,var(--dk) 12%,transparent)}
+.st.sep{color:var(--warn);border-color:var(--warn);background:var(--warn-fill)}
+.st.no{color:var(--muted);border-color:var(--muted);border-style:dashed}
+.rv.in .hs{animation:pop .45s ease both}
+.pbh{margin:14px 0 6px;font-size:14px}
+table.pb{min-width:640px}
+table.pb th,table.pb td{text-align:center;padding:6px 8px}
+table.pb tbody th{text-align:left;white-space:nowrap}
+.pbv{display:block;position:relative;border-radius:8px;padding:4px 2px;background:linear-gradient(90deg,color-mix(in srgb,var(--m) 28%,transparent) var(--p),transparent var(--p));border:1px solid var(--line)}
+.pbv b{display:block;font-size:13px}
+.pbv small{font-size:11px;color:var(--muted)}
+td.hi .pbv{border-color:var(--warn);background:linear-gradient(90deg,color-mix(in srgb,var(--am) 35%,transparent) var(--p),transparent var(--p))}
+tr.tot td,tr.tot th{font-weight:800;border-top:2px solid var(--line)}
+.pbn{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -289,6 +312,39 @@ tbody tr:hover{background:color-mix(in srgb,var(--m) 8%,transparent)}
           <p class="objt"><b>Tugasan bengkel:</b> audit __H_LOW__ pautan berkeyakinan rendah dan pautan DK2027 yang perlu semak.</p>
           <a href="#pembentangan">Buka Pembentangan</a></div>
       </div>
+      <h3>Hasil utama bengkel</h3>
+      <p>Status setiap hasil berbanding data dalam sistem ini. <span class="tag i">INFERENS</span> pada penilaian status.</p>
+      <div class="hasil">
+        <div class="hs"><span class="st ok">Tersedia</span><b>1. Matriks Pemetaan DSKP</b>
+          <p>Jadual rantaian konsep x tingkatan (M1 hingga M5, AM4, AM5) pada Lorong topikal, dan helaian Excel <i>Rantaian x Tingkatan</i> dengan penanda Mula baharu, Jeda dan lajur DK2027.</p>
+          <p class="nx"><b>Untuk bengkel:</b> sahkan keahlian SK dalam setiap rantaian.</p></div>
+        <div class="hs"><span class="st sep">Separa</span><b>2. Klasifikasi Topik Prasyarat</b>
+          <p>Ada: jenis hubungan setiap pautan (SAMBUNGAN, GENERALISASI, ALAT, NOTASI, TIADA PRASYARAT), kekuatan, Prasyarat SP dan senarai Mula baharu. Belum ada: label klasifikasi setiap topik AM (contoh prasyarat kritikal, sokongan, tiada).</p>
+          <p class="nx"><b>Untuk bengkel:</b> tetapkan kriteria klasifikasi; data pautan boleh dijadikan asas.</p></div>
+        <div class="hs"><span class="st sep">Separa</span><b>3. Analisis Pemberatan Bidang</b>
+          <p>Jadual di bawah: bilangan dan peratus SP mengikut bidang dan tingkatan. Ini proksi kandungan, bukan jam atau wajaran rasmi.</p>
+          <p class="nx"><b>Untuk bengkel:</b> putuskan asas pemberatan (bilangan SP, jam, atau wajaran pentaksiran).</p></div>
+        <div class="hs"><span class="st no">Di luar data</span><b>4. Kerangka Pentaksiran SBP</b>
+          <p>Sistem ini tidak menyimpan data pentaksiran (TP, wajaran, item). Peta boleh menyumbang senarai topik dan prasyarat sebagai input.</p>
+          <p class="nx"><b>Untuk bengkel:</b> dibina oleh panel; rujuk hasil 2 dan 3.</p></div>
+      </div>
+      <h4 class="pbh">Pemberatan bidang mengikut bilangan SP <span class="tag i">INFERENS</span></h4>
+      <div class="tw">__PEMBERATAN__</div>
+      <p class="pbn">Bidang ialah bidang projek pada aras rantaian. Statistik T4 tinggi (60%) kerana Set, Logik dan Rangkaian dikira dalam Statistik. AM4 dan AM5 termasuk bab elektif. Sel berwarna: 40% atau lebih.</p>
+
+      <h3>Perbincangan akhir bengkel</h3>
+      <div class="hasil">
+        <div class="hs"><b>1. Jadual Waktu dan Guru</b>
+          <p>Penyelarasan guru opsyen untuk kelas berfokus.</p>
+          <p class="nx"><b>Sumbangan peta:</b> rantaian yang merentas Matematik dan Matematik Tambahan dalam tingkatan yang sama (lajur M4 dan AM4, M5 dan AM5) menunjukkan topik yang wajar diselaras antara guru kedua-dua mata pelajaran. Jadual waktu di luar data sistem.</p></div>
+        <div class="hs"><b>2. Pelaporan PBD dan Sumatif</b>
+          <p>Penetapan wajaran UASA dan item KBAT.</p>
+          <p class="nx"><b>Sumbangan peta:</b> jadual pemberatan bidang di atas sebagai satu input. Wajaran UASA, TP dan item KBAT tiada dalam data; keputusan panel.</p></div>
+        <div class="hs"><b>3. Topik Kritikal dan Rintis</b>
+          <p>Intervensi prasyarat untuk kohort rintis SBP.</p>
+          <p class="nx"><b>Sumbangan peta:</b> jurang DK2027 T1 yang paling jelas ialah persamaan linear dua pemboleh ubah dan serentak (6 pautan ke AM4 Sistem Persamaan tanpa sumber lain), peratusan (2 ke Nombor Indeks), set (2 ke AM5) dan generalisasi kuasa (1). Hidupkan suis DK2027 untuk melihatnya. Sah untuk T1 sahaja; DK2027 T2 hingga T5 belum ada.</p></div>
+      </div>
+
       <h3>Soalan yang dijawab oleh peta</h3>
       <p>Peta ini menjawab tiga soalan guru:</p>
       <ul>
