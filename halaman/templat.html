@@ -318,6 +318,13 @@ td.dkc{background:color-mix(in srgb,var(--dk) 6%,transparent)}
 .nav.min .navsum{display:inline}
 .nav.min{padding-top:6px;padding-bottom:6px}
 @media print{.navbtn,.navsum{display:none!important}}
+
+.kls{display:inline-block;font-size:11px;font-weight:800;border-radius:4px;padding:0 5px;margin-right:4px;border:1.5px solid}
+.kls.kritikal{color:#b3261e;border-color:#b3261e}
+.kls.penting{color:var(--warn);border-color:var(--warn)}
+.kls.sokongan{color:var(--m);border-color:var(--m)}
+.kls.dalaman-am{color:var(--am);border-color:var(--am)}
+.kls.tiada-prasyarat{color:var(--muted);border-color:var(--muted);border-style:dashed}
 </style>
 </head>
 <body>
@@ -654,6 +661,13 @@ function linkCard(l,perspective){
     +'<dl><dt>Jurang kedalaman</dt><dd>'+esc(l.jurang_kedalaman)+'</dd><dt>Beza notasi</dt><dd>'+esc(l.notasi_beza)+'</dd><dt>Kemahiran proses</dt><dd>'+esc(l.kemahiran_proses)+'</dd>'
     +(st.dk&&WARIS[l.id_pautan]?dkDl(WARIS[l.id_pautan]):'')+'<dt>Miskonsepsi</dt><dd>'+esc(l.miskonsepsi)+'</dd><dt>Konflik masa</dt><dd>'+esc(l.konflik_masa)+'</dd><dt>Sumber</dt><dd>'+esc(l.sumber)+'</dd><dt>Catatan</dt><dd>'+esc(l.catatan)+'</dd></dl></details>';
 }
+const KLAS={};(D.klas||[]).forEach(r=>{KLAS[r.id_sk]=r});
+function klasDl(sk){
+  const r=KLAS[sk];if(!r)return '';
+  return '<dt>Klasifikasi prasyarat</dt><dd><span class="tag-inf">[INFERENS]</span><span class="kls '+r.klasifikasi.toLowerCase().replace(/ /g,'-')+'">'+esc(r.klasifikasi)+'</span> keutamaan <b>'+esc(r.keutamaan.toLowerCase())+'</b>'
+    +(r.sebab_keutamaan?' ('+esc(r.sebab_keutamaan)+')':'')+'. '+esc(r.bil_pautan_M)+' pautan daripada Matematik ('+esc(r.bil_kuat_konsep)+' kuat konsep), sumber '+esc(r.tingkatan_sumber_M||'tiada')
+    +(r.sk_prasyarat_utama?'. Prasyarat utama: '+esc(r.sk_prasyarat_utama):'')+'. Keyakinan '+esc(r.keyakinan)+'.</dd>';
+}
 function openPanel(sk,fromBack){
   const k=K[sk];if(!k)return;
   if(!fromBack&&curSk&&curSk!==sk)hist.push(curSk);
@@ -667,7 +681,7 @@ function openPanel(sk,fromBack){
     +'<dt>Kelompok utama</dt><dd>'+esc(k.kelompok_utama)+'</dd><dt>Kelompok sekunder</dt><dd>'+esc(k.kelompok_sekunder||'(kosong dalam fail)')+'</dd>'
     +'<dt>Rantaian konsep</dt><dd>'+esc(k.rantaian_konsep)+(f?'<div>'+pills(t)+'</div>':'')
     +(RANTAIAN_NOTA[(k.rantaian_konsep||'').split(' ')[0]]?'<div class="lab" style="margin-top:4px"><span class="tag-inf">[INFERENS]</span>'+esc(RANTAIAN_NOTA[k.rantaian_konsep.split(' ')[0]])+'</div>':'')+'</dd><dt>Bidang (projek)</dt><dd><span class="tag-inf">[INFERENS]</span>'+esc(k.bidang||'(kosong dalam fail)')+'</dd>'
-    +'<dt>Bidang Pembelajaran DSKP</dt><dd><span class="tag-dat">DSKP</span>'+esc(k.bidang_dskp||'(kosong dalam fail)')+' <span class="count">(aras bab)</span></dd>'
+    +klasDl(sk)+'<dt>Bidang Pembelajaran DSKP</dt><dd><span class="tag-dat">DSKP</span>'+esc(k.bidang_dskp||'(kosong dalam fail)')+' <span class="count">(aras bab)</span></dd>'
     +'<dt>Kemahiran utama</dt><dd>'+esc(k.kemahiran_utama)+'</dd><dt>Kemahiran sekunder</dt><dd>'+esc(k.kemahiran_sekunder||'(kosong dalam fail)')+'</dd>'
     +'<dt>Peranan</dt><dd>'+esc(k.peranan)+'</dd><dt>Bukti</dt><dd>'+esc(k.bukti)+'</dd><dt>Sumber</dt><dd>'+esc(k.sumber)+'</dd>'
     +'<dt>Keyakinan</dt><dd>'+cBadge(k.keyakinan)+'</dd><dt>Catatan</dt><dd>'+esc(k.catatan||'(kosong dalam fail)')+'</dd></dl>';

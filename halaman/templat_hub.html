@@ -241,6 +241,10 @@ table.pb tbody th{text-align:left;white-space:nowrap}
 td.hi .pbv{border-color:var(--warn);background:linear-gradient(90deg,color-mix(in srgb,var(--am) 35%,transparent) var(--p),transparent var(--p))}
 tr.tot td,tr.tot th{font-weight:800;border-top:2px solid var(--line)}
 .pbn{font-size:13px;color:var(--muted)}
+
+details.kt{margin:10px 0}
+details.kt>summary{cursor:pointer;font-weight:700;font-size:14px;padding:6px 0}
+details.kt table{font-size:13px}
 </style>
 </head>
 <body>
@@ -318,9 +322,9 @@ tr.tot td,tr.tot th{font-weight:800;border-top:2px solid var(--line)}
         <div class="hs"><span class="st ok">Tersedia</span><b>1. Matriks Pemetaan DSKP</b>
           <p>Jadual rantaian konsep x tingkatan (M1 hingga M5, AM4, AM5) pada Lorong topikal, dan helaian Excel <i>Rantaian x Tingkatan</i> dengan penanda Mula baharu, Jeda dan lajur DK2027.</p>
           <p class="nx"><b>Untuk bengkel:</b> sahkan keahlian SK dalam setiap rantaian.</p></div>
-        <div class="hs"><span class="st sep">Separa</span><b>2. Klasifikasi Topik Prasyarat</b>
-          <p>Ada: jenis hubungan setiap pautan (SAMBUNGAN, GENERALISASI, ALAT, NOTASI, TIADA PRASYARAT), kekuatan, Prasyarat SP dan senarai Mula baharu. Belum ada: label klasifikasi setiap topik AM (contoh prasyarat kritikal, sokongan, tiada).</p>
-          <p class="nx"><b>Untuk bengkel:</b> tetapkan kriteria klasifikasi; data pautan boleh dijadikan asas.</p></div>
+        <div class="hs"><span class="st ok">Draf tersedia</span><b>2. Klasifikasi Topik Prasyarat</b>
+          <p>Setiap SK Matematik Tambahan dikelaskan daripada pautan: KRITIKAL, PENTING, SOKONGAN, DALAMAN AM atau TIADA PRASYARAT, dengan keutamaan intervensi. Lihat jadual di bawah, panel butiran SK AM, dan helaian Excel <i>Klasifikasi Prasyarat</i>.</p>
+          <p class="nx"><b>Untuk bengkel:</b> sahkan kriteria dan semak topik keutamaan tinggi.</p></div>
         <div class="hs"><span class="st sep">Separa</span><b>3. Analisis Pemberatan Bidang</b>
           <p>Jadual di bawah: bilangan dan peratus SP mengikut bidang dan tingkatan. Ini proksi kandungan, bukan jam atau wajaran rasmi.</p>
           <p class="nx"><b>Untuk bengkel:</b> putuskan asas pemberatan (bilangan SP, jam, atau wajaran pentaksiran).</p></div>
@@ -328,6 +332,9 @@ tr.tot td,tr.tot th{font-weight:800;border-top:2px solid var(--line)}
           <p>Sistem ini tidak menyimpan data pentaksiran (TP, wajaran, item). Peta boleh menyumbang senarai topik dan prasyarat sebagai input.</p>
           <p class="nx"><b>Untuk bengkel:</b> dibina oleh panel; rujuk hasil 2 dan 3.</p></div>
       </div>
+      <h4 class="pbh">Klasifikasi topik prasyarat: SK Matematik Tambahan <span class="tag i">INFERENS</span></h4>
+      <div class="tw">__KLAS__</div>
+      <p class="pbn"><b>Kriteria.</b> KRITIKAL: sekurang-kurangnya satu pautan kuat SAMBUNGAN, GENERALISASI atau NOTASI daripada SP Matematik. PENTING: pautan konsep sederhana atau ALAT kuat. SOKONGAN: ALAT sederhana atau lemah, atau kaitan lemah. DALAMAN AM: prasyarat hanya daripada SK AM lain. TIADA PRASYARAT: tiada SP Matematik sebagai prasyarat. <b>Keutamaan</b> (kohort KSSM semasa): TINGGI bagi KRITIKAL yang prasyaratnya diajar dalam tahun yang sama atau sumber Matematik terakhirnya dua tahun atau lebih sebelumnya. Kesan DK2027 tidak dikira dalam keutamaan.</p>
       <h4 class="pbh">Pemberatan bidang mengikut bilangan SP <span class="tag i">INFERENS</span></h4>
       <div class="tw">__PEMBERATAN__</div>
       <p class="pbn">Bidang ialah bidang projek pada aras rantaian. Statistik T4 tinggi (60%) kerana Set, Logik dan Rangkaian dikira dalam Statistik. AM4 dan AM5 termasuk bab elektif. Sel berwarna: 40% atau lebih.</p>

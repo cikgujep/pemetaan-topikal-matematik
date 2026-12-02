@@ -66,6 +66,7 @@ Bahasa Melayu mengikut istilah DSKP dan DBP. Ringkas, langsung, profesional. Jan
 | `pemetaan_M1_lama_ke_DK27.csv` | Input pengguna: 139 SP M1 lama, status (GABUNG, TIADA DALAM T1 BAHARU, UBAH, TURUN KE NOTA, KEKAL, PECAH), id_baharu, keyakinan |
 | `pemetaan_M1_DK27_dari_lama.csv` | Input pengguna: 54 SP DK27 dengan SP lama sumbernya |
 | `pautan_warisan_DK27.csv` | 69 pautan bersumber SP M1 dengan kesan DK27 (kekal, perlu semak, dilemahkan, terputus dalam T1 sahaja) dan sumber_lain_kekal. [INFERENS]. Dimuat oleh bina.py |
+| `klasifikasi_prasyarat_AM.csv` | 59 SK Matematik Tambahan: klasifikasi (KRITIKAL, PENTING, SOKONGAN, DALAMAN AM, TIADA PRASYARAT) daripada pautan, keutamaan intervensi (kohort KSSM; tahun sama atau jarak 2 tahun atau lebih), prasyarat_tahun_sama, kesan_DK27. [INFERENS]. Dimuat oleh bina.py |
 | `nota_serah_terima_sesiT.md`, `nota_serah_terima_sesiV.md`, `nota_serah_terima_sesiW.md` | Nota serah-terima |
 | `README.md`, `.gitignore` | Repositori GitHub awam https://github.com/cikgujep/pemetaan-topikal-matematik (cawangan main). PDF tidak dimuat naik (.gitignore). GitHub Pages: https://cikgujep.github.io/pemetaan-topikal-matematik/ (index.html mengalih ke halaman/pemetaan_topikal.html). Selepas bina.py, commit dan push untuk mengemas kini laman |
 | `halaman/` | Templat dan skrip pembina halaman interaktif, dan hasilnya |
@@ -109,7 +110,7 @@ py bina.py
 
 Hasil utama untuk dikongsi: `pemetaan_topikal.html`, satu fail yang menggabungkan Panduan (daripada `templat_hub.html`, angka dikira oleh bina.py), Peta Topikal dan Pembentangan (kedua-duanya dibenam base64, dimuat dalam iframe apabila tab dibuka).
 
-Skrip juga menjana `pemetaan_topikal.xlsx` melalui `halaman/excel.py` (perlukan openpyxl): 11 helaian (Panduan, Rantaian x Tingkatan dengan penanda dan DK2027, Pemberatan Bidang, SK, SP KSSM, Pautan, DK27 Subtajuk, DK27 SP, M1 lama ke DK27, DK27 dari lama, Pautan warisan DK27). Fail ini dibenam dalam hab untuk butang "Muat turun Excel"; butang Excel pada Peta meminta hab memuat turunnya, atau memaut ke fail .xlsx jika Peta dibuka sendiri.
+Skrip juga menjana `pemetaan_topikal.xlsx` melalui `halaman/excel.py` (perlukan openpyxl): 12 helaian (Panduan, Rantaian x Tingkatan dengan penanda dan DK2027, Pemberatan Bidang, Klasifikasi Prasyarat, SK, SP KSSM, Pautan, DK27 Subtajuk, DK27 SP, M1 lama ke DK27, DK27 dari lama, Pautan warisan DK27). Fail ini dibenam dalam hab untuk butang "Muat turun Excel"; butang Excel pada Peta meminta hab memuat turunnya, atau memaut ke fail .xlsx jika Peta dibuka sendiri.
 
 Skrip juga menulis `pembentangan.html` daripada `templat_pembentangan.html`: paparan pembentangan rantaian T1 hingga T5 (mod Gambaran dan Slaid, kekunci anak panah, Space untuk dedah tingkatan, suis DK2027). Penanda dikira dengan takrif yang sama.
 

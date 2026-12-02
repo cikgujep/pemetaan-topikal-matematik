@@ -42,7 +42,10 @@ if os.path.exists(os.path.join(INDUK, 'kelompok_DK27_M1.csv')):
     if os.path.exists(os.path.join(INDUK, 'pautan_warisan_DK27.csv')):
         dk['waris'] = baca('pautan_warisan_DK27.csv')
         files.append({'nama': 'pautan_warisan_DK27.csv', 'baris': len(dk['waris'])})
-data = {'inv': inv, 'kel': kel, 'mx': mx, 'pautan': p4 + p5, 'dk': dk, 'meta': {'files': files}}
+klas = []
+if os.path.exists(os.path.join(INDUK, 'klasifikasi_prasyarat_AM.csv')):
+    klas = baca('klasifikasi_prasyarat_AM.csv'); files.append({'nama': 'klasifikasi_prasyarat_AM.csv', 'baris': len(klas)})
+data = {'inv': inv, 'kel': kel, 'mx': mx, 'pautan': p4 + p5, 'dk': dk, 'klas': klas, 'meta': {'files': files}}
 js = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
 js = js.replace('</', '<\\/').replace('<!--', '<\\!--').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
 
@@ -113,6 +116,20 @@ if os.path.exists(th):
         pbh.append('<tr><th>%s</th>%s</tr>' % (_h.escape(b), cells))
     pbh.append('<tr class="tot"><th>Jumlah SP</th>' + ''.join('<td>%d</td>' % pb_tot[x] for x in _ex.PB_COLS) + '</tr></tbody></table>')
     pb_html = ''.join(pbh)
+    from collections import Counter as _C
+    kc = _C((r['klasifikasi'], r['keutamaan']) for r in klas)
+    KL = ['KRITIKAL', 'PENTING', 'SOKONGAN', 'DALAMAN AM', 'TIADA PRASYARAT']; KU = ['TINGGI', 'SEDERHANA', 'RENDAH']
+    kh = ['<table class="pb"><thead><tr><th>Klasifikasi</th>' + ''.join('<th>Keutamaan %s</th>' % u.lower() for u in KU) + '<th>Jumlah</th></tr></thead><tbody>']
+    for k in KL:
+        kh.append('<tr><th>%s</th>%s<td><b>%d</b></td></tr>' % (k, ''.join('<td>%s</td>' % (kc.get((k, u), 0) or '') for u in KU), sum(kc.get((k, u), 0) for u in KU)))
+    kh.append('</tbody></table>')
+    tinggi = [r for r in klas if r['keutamaan'] == 'TINGGI']
+    kh.append('<details class="kt"><summary>%d topik keutamaan tinggi</summary><table><thead><tr><th>SK</th><th>Topik</th><th>Sebab</th><th>Prasyarat utama</th></tr></thead><tbody>' % len(tinggi))
+    for r in tinggi:
+        kh.append('<tr><td><code>%s</code></td><td>%s</td><td>%s</td><td>%s</td></tr>' % (_h.escape(r['id_sk']), _h.escape(r['standard_kandungan']), _h.escape(r['sebab_keutamaan']), _h.escape(r['sk_prasyarat_utama'])))
+    kh.append('</tbody></table></details>')
+    klas_html = ''.join(kh) if klas else '<p>Fail klasifikasi tiada.</p>'
+
     rep = {
         '__S_SP__': str(len(inv)), '__S_SK__': str(len(kel)), '__S_KEL__': str(len(kel_g)), '__S_BEN__': str(len(mx)),
         '__S_BID__': str(len({r['bidang'] for r in mx})), '__S_PAU__': str(len(pall)),
@@ -123,6 +140,7 @@ if os.path.exists(th):
         '__H_Y__': str(sum(1 for r in inv if r['perlu_semak_visual'] == 'Y')), '__H_LOW__': str(sum(1 for l in pall if l['keyakinan'] == 'rendah')),
         '__KTABLE__': ''.join(kt),
         '__PEMBERATAN__': pb_html,
+        '__KLAS__': klas_html,
     }
     for k, v in rep.items():
         assert k in hub, k
