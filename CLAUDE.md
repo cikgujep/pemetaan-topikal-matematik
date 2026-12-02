@@ -55,8 +55,8 @@ Bahasa Melayu mengikut istilah DSKP dan DBP. Ringkas, langsung, profesional. Jan
 |---|---|
 | `DSKP KSSM ... .pdf` (5 fail) | Sumber kandungan kurikulum |
 | `inventori_M1.csv`, `inventori_M2_M3.csv`, `inventori_M4_M5.csv`, `inventori_AM4_AM5.csv` | 603 SP. Lajur: id_nod, dokumen, tingkatan, bab_no, bab_tajuk, standard_kandungan, standard_pembelajaran, kata_kerja_sp, catatan, perlu_semak_visual, sumber |
-| `kelompok_topikal.csv` | 181 SK dikelompokkan. Lajur: id_sk, dokumen, tingkatan, bab_no, bab_tajuk, standard_kandungan, kelompok_utama, rantaian_konsep, kelompok_sekunder, kemahiran_utama, kemahiran_sekunder, peranan, bukti, sumber, keyakinan, catatan, **bidang**, **bidang_dskp** |
-| `matriks_topikal.csv` | 54 rantaian x 7 lajur (M1, M2, M3, M4, AM4, M5, AM5) berisi id_sk, ditambah **bidang** |
+| `kelompok_topikal.csv` | 181 SK dikelompokkan. Lajur: id_sk, dokumen, tingkatan, bab_no, bab_tajuk, standard_kandungan, kelompok_utama, rantaian_konsep, kelompok_sekunder, kemahiran_utama, kemahiran_sekunder, peranan, bukti, sumber, keyakinan, catatan, **bidang**, **bidang_dskp**, **bidang_bengkel** |
+| `matriks_topikal.csv` | 54 rantaian x 7 lajur (M1, M2, M3, M4, AM4, M5, AM5) berisi id_sk, ditambah **bidang** (lensa AM) dan **bidang_bengkel** (lensa Bengkel) |
 | `pautan_AM4.csv` (228), `pautan_AM5.csv` (128) | Pautan SP ke SP, sasaran sentiasa SP Matematik Tambahan |
 | `inventori_sesi0.csv` | Inventori awal sesi 0 |
 | `DK Matematik Tingkatan 1 (bermula 2027).pdf` | Dokumen Kurikulum baharu T1 (DK2027). Struktur: Bidang, Tajuk, Subtajuk, SP (tiada SK) |
@@ -79,6 +79,7 @@ Nilai `perlu_semak_visual`: Y = teks diekstrak daripada PDF dan belum disemak la
 - Tema (25 Nov 2026): satu tetapan tema untuk seluruh sistem, Auto (ikut peranti, lalai), Terang atau Gelap, disimpan dalam localStorage kunci `pt-theme`. Pilihan pada hab dihantar ke iframe; butang Tema pada Peta dan Pembentangan juga mengubah tema seluruh sistem. "Persembahan" dinamakan "Pembentangan" (fail `pembentangan.html`, `templat_pembentangan.html`; pautan lama `#persembahan` dialih).
 - Peranan SK: PENGENALAN (bukan PERKENALAN), PEMBINAAN, PENGUKUHAN, LANJUTAN. Ejaan PENGENALAN dibetulkan pada 25 Nov 2026.
 - 15 kelompok (K01 hingga K15) dan 54 rantaian, tanpa pindaan taksonomi Fasa 1. Rantaian tambahan: K01d, K04e, K12f.
+- Dua lensa bidang (2 Dis 2026, keputusan pengguna). Lalai **lensa Bengkel**: lima Bidang Pembelajaran DSKP Matematik (Nombor dan Operasi, Perkaitan dan Algebra, Sukatan dan Geometri, Statistik dan Kebarangkalian, Matematik Diskret), lajur `bidang_bengkel` [INFERENS] pada aras rantaian: bidang DSKP majoriti nod Matematik (K05a bercampur, diletak Perkaitan dan Algebra); rantaian AM sahaja dipadankan Algebra dan Kalkulus ke Perkaitan dan Algebra, Geometri dan Trigonometri ke Sukatan dan Geometri, Statistik ke Statistik dan Kebarangkalian. K13a hingga K13c = Matematik Diskret dalam lensa Bengkel. Kiraan: Perkaitan dan Algebra 19, Sukatan dan Geometri 18, Nombor dan Operasi 8, Statistik dan Kebarangkalian 6, Matematik Diskret 3. Suis lensa (localStorage `pt-lensa`, nilai bk/am) pada hab, Peta dan Pembentangan, diselaras melalui postMessage seperti tema. Pemberatan lensa Bengkel: SP Matematik ikut `bidang_dskp` (aras bab); SP AM ikut padanan (excel.bidang_sk). Lensa AM di bawah kekal tanpa perubahan.
 - Bidang (lajur `bidang`), semuanya [INFERENS] daripada pengguna, aras rantaian, satu bidang utama setiap rantaian:
   - Algebra (21): K01a hingga K01d, K02a hingga K02d, K03a hingga K03d, K04a hingga K04e, K05a, K05b, K11b (dipindah daripada Geometri), K15a (dipindah daripada Kalkulus); kedua-dua pemindahan pada 25 Nov 2026
   - Geometri (15): K06a hingga K06d, K07a, K07b, K07c, K08a hingga K08d, K09a hingga K09c, K11a
@@ -110,7 +111,7 @@ py bina.py
 
 Hasil utama untuk dikongsi: `pemetaan_topikal.html`, satu fail yang menggabungkan Panduan (daripada `templat_hub.html`, angka dikira oleh bina.py), Peta Topikal dan Pembentangan (kedua-duanya dibenam base64, dimuat dalam iframe apabila tab dibuka).
 
-Skrip juga menjana `pemetaan_topikal.xlsx` melalui `halaman/excel.py` (perlukan openpyxl): 12 helaian (Panduan, Rantaian x Tingkatan dengan penanda dan DK2027, Pemberatan Bidang, Klasifikasi Prasyarat, SK, SP KSSM, Pautan, DK27 Subtajuk, DK27 SP, M1 lama ke DK27, DK27 dari lama, Pautan warisan DK27). Fail ini dibenam dalam hab untuk butang "Muat turun Excel"; butang Excel pada Peta meminta hab memuat turunnya, atau memaut ke fail .xlsx jika Peta dibuka sendiri.
+Skrip juga menjana `pemetaan_topikal.xlsx` melalui `halaman/excel.py` (perlukan openpyxl): 13 helaian (Panduan, Rantaian x Tingkatan dengan penanda dan DK2027, Pemberatan Bidang (lensa Bengkel), Pemberatan Bidang AM, Klasifikasi Prasyarat, SK, SP KSSM, Pautan, DK27 Subtajuk, DK27 SP, M1 lama ke DK27, DK27 dari lama, Pautan warisan DK27). Fail ini dibenam dalam hab untuk butang "Muat turun Excel"; butang Excel pada Peta meminta hab memuat turunnya, atau memaut ke fail .xlsx jika Peta dibuka sendiri.
 
 Skrip juga menulis `pembentangan.html` daripada `templat_pembentangan.html`: paparan pembentangan rantaian T1 hingga T5 (mod Gambaran dan Slaid, kekunci anak panah, Space untuk dedah tingkatan, suis DK2027). Penanda dikira dengan takrif yang sama.
 

@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
+/* Lensa bidang bersama: 'bk' = bidang bengkel (DSKP Matematik, lalai), 'am' = bidang Matematik Tambahan. Kunci: pt-lensa */
+(function(){var K='pt-lensa',v='bk';try{v=localStorage.getItem(K)||'bk'}catch(e){}if(v!=='am')v='bk';
+function tell(){try{document.dispatchEvent(new CustomEvent('pt-lensa'))}catch(e){}}
+window.ptLensa={get:function(){return v},label:function(){return v==='am'?'Matematik Tambahan':'Bengkel'},
+ set:function(n,quiet){v=(n==='am'?'am':'bk');try{localStorage.setItem(K,v)}catch(e){}tell();if(!quiet){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'pt-lensa',v:v},'*')}catch(e){}}},
+ toggle:function(){this.set(v==='am'?'bk':'am')}};
+window.addEventListener('message',function(e){if(e.data&&e.data.type==='pt-lensa-set'){window.ptLensa.set(e.data.v,true)}});})();
+</script>
+<script>
 /* Tema bersama (Auto/Terang/Gelap) untuk Panduan, Peta Topikal dan Pembentangan. Kunci: pt-theme */
 (function(){var K='pt-theme',v='auto';function ap(x){var r=document.documentElement;if(x==='light'||x==='dark')r.setAttribute('data-theme',x);else r.removeAttribute('data-theme')}
 try{v=localStorage.getItem(K)||'auto'}catch(e){}ap(v);
@@ -163,6 +172,7 @@ select.ib{font-weight:600;max-width:280px}
     <div class="bidbar" id="bidbar" role="group" aria-label="Bidang"></div>
     <select class="ib" id="pick" aria-label="Pilih rantaian konsep"></select>
     <label class="tog" for="t-dk"><input type="checkbox" id="t-dk"> DK2027</label>
+    <button class="ib" type="button" id="b-lensa" title="Tukar lensa bidang. Berlaku untuk seluruh sistem.">Bidang</button>
     <button class="ib" type="button" id="b-theme" title="Tema: Auto ikut sistem, Terang atau Gelap. Berlaku untuk seluruh sistem.">Tema</button>
     <button class="ib" type="button" id="b-fs" title="Skrin penuh (F)">Skrin penuh</button>
   </div>
@@ -193,8 +203,17 @@ const valid=l=>!!spById[l.nod_sumber];
 const inBy={},outBy={};
 L.forEach(l=>{const a=skOf(l.nod_sasaran);(inBy[a]=inBy[a]||[]).push(l);if(valid(l)){const b=skOf(l.nod_sumber);(outBy[b]=outBy[b]||[]).push(l)}});
 const DKST=(D.dk&&D.dk.st)||[], DKSP=(D.dk&&D.dk.sp)||[];
-const threads=D.mx.map((r,i)=>({i,kelompok:r.kelompok,rantaian:r.rantaian,code:r.rantaian.split(' ')[0],name:r.rantaian.replace(/^\S+\s/,''),bidang:r.bidang,cells:r.cells}));
-const bidangList=[];threads.forEach(t=>{if(!bidangList.includes(t.bidang))bidangList.push(t.bidang)});
+const threads=D.mx.map((r,i)=>({i,kelompok:r.kelompok,rantaian:r.rantaian,code:r.rantaian.split(' ')[0],name:r.rantaian.replace(/^\S+\s/,''),bidang:r.bidang,bidangAM:r.bidang,bidangBK:r.bidang_bengkel||r.bidang,cells:r.cells}));
+const bidangList=[];
+const BK_ORDER=['Nombor dan Operasi','Perkaitan dan Algebra','Sukatan dan Geometri','Statistik dan Kebarangkalian','Matematik Diskret'];
+function applyLensa(){
+  const am=ptLensa.get()==='am';
+  threads.forEach(t=>{t.bidang=am?t.bidangAM:t.bidangBK});
+  bidangList.length=0;
+  if(!am)BK_ORDER.forEach(b=>{if(threads.some(t=>t.bidang===b))bidangList.push(b)});
+  threads.forEach(t=>{if(!bidangList.includes(t.bidang))bidangList.push(t.bidang)});
+}
+applyLensa();
 
 /* Penanda: takrif sama dengan peta_topikal.html (keputusan pengguna 25 Nov 2026) */
 const ANCHOR=['SAMBUNGAN','GENERALISASI','NOTASI'];
@@ -318,7 +337,7 @@ function openSK(sk){
   const k=K[sk];if(!k)return;
   const sps=spBySk[sk]||[], ins=inBy[sk]||[], outs=outBy[sk]||[];
   let h='<header><h3><span class="id">'+esc(sk)+'</span>'+esc(k.standard_kandungan)+'</h3><button class="ib" type="button" data-close aria-label="Tutup">&times;</button></header>';
-  h+='<h4>Ringkasan</h4><dl class="kv"><dt>Bab</dt><dd>'+esc(k.bab_tajuk)+'</dd><dt>Rantaian</dt><dd>'+esc(k.rantaian_konsep)+'</dd><dt>Bidang</dt><dd>'+esc(k.bidang)+(k.bidang_dskp?' <small>(DSKP: '+esc(k.bidang_dskp)+')</small>':'')+'</dd><dt>Peranan</dt><dd>'+esc(k.peranan)+'</dd><dt>Kemahiran</dt><dd>'+esc(k.kemahiran_utama)+'</dd><dt>Keyakinan</dt><dd>'+esc(k.keyakinan)+'</dd>'+(k.catatan?'<dt>Catatan</dt><dd>'+esc(k.catatan)+'</dd>':'')+'</dl>';
+  h+='<h4>Ringkasan</h4><dl class="kv"><dt>Bab</dt><dd>'+esc(k.bab_tajuk)+'</dd><dt>Rantaian</dt><dd>'+esc(k.rantaian_konsep)+'</dd><dt>Bidang</dt><dd>Bengkel: '+esc(k.bidang_bengkel||'')+'<br><small>Matematik Tambahan: '+esc(k.bidang)+(k.bidang_dskp?'; DSKP bab: '+esc(k.bidang_dskp):'')+'</small></dd><dt>Peranan</dt><dd>'+esc(k.peranan)+'</dd><dt>Kemahiran</dt><dd>'+esc(k.kemahiran_utama)+'</dd><dt>Keyakinan</dt><dd>'+esc(k.keyakinan)+'</dd>'+(k.catatan?'<dt>Catatan</dt><dd>'+esc(k.catatan)+'</dd>':'')+'</dl>';
   h+='<h4>Standard Pembelajaran ('+sps.length+')</h4><ol>'+sps.map(p=>'<li><span class="id">'+esc(p.id_nod)+'</span>'+esc(p.standard_pembelajaran)+'</li>').join('')+'</ol>';
   if(ins.length)h+='<h4>Pautan masuk daripada Matematik ('+ins.length+')</h4><ol>'+ins.map(l=>'<li><button type="button" class="lk" data-sk="'+esc(valid(l)?skOf(l.nod_sumber):'')+'"><span class="id">'+esc(l.nod_sumber)+' &rarr; '+esc(l.nod_sasaran)+'</span> <small>'+esc(l.jenis)+', '+esc(l.kekuatan)+', keyakinan '+esc(l.keyakinan)+'</small></button></li>').join('')+'</ol>';
   if(outs.length)h+='<h4>Pautan keluar ke Matematik Tambahan ('+outs.length+')</h4><ol>'+outs.map(l=>'<li><button type="button" class="lk" data-sk="'+esc(skOf(l.nod_sasaran))+'"><span class="id">'+esc(l.nod_sumber)+' &rarr; '+esc(l.nod_sasaran)+'</span> <small>'+esc(l.jenis)+', '+esc(l.kekuatan)+', keyakinan '+esc(l.keyakinan)+'</small></button></li>').join('')+'</ol>';
@@ -341,6 +360,7 @@ let lastFocus=null;
 function showDrawer(h){lastFocus=document.activeElement;const d=$('#drawer');d.innerHTML=h;d.classList.remove('hid');d.scrollTop=0;d.querySelector('[data-close]').focus()}
 function closeDrawer(){$('#drawer').classList.add('hid');if(lastFocus)lastFocus.focus()}
 function render(){
+  $('#b-lensa').textContent='Bidang: '+ptLensa.label();
   bidbar();
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===st.mode)));
   $('#t-dk').checked=st.dk;
@@ -383,6 +403,9 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('resize',()=>{if(st.mode==='sl')drawFlow(list()[st.idx])});
 render();
+
+$('#b-lensa').addEventListener('click',()=>ptLensa.toggle());
+document.addEventListener('pt-lensa',()=>{applyLensa();if(st.bid&&!bidangList.includes(st.bid))st.bid='';st.idx=0;render()});
 </script>
 </body>
 </html>

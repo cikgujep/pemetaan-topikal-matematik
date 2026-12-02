@@ -32,7 +32,7 @@ for r in kel + mxr:
 mx = []
 for r in mxr:
     cells = {c: [s.strip().split()[0] for s in r[c].split(';') if s.strip()] for c in COLS}
-    mx.append({'kelompok': r['kelompok'], 'rantaian': r['rantaian'], 'bidang': r['bidang'], 'cells': cells})
+    mx.append({'kelompok': r['kelompok'], 'rantaian': r['rantaian'], 'bidang': r['bidang'], 'bidang_bengkel': r.get('bidang_bengkel', r['bidang']), 'cells': cells})
 
 dk = {'st': [], 'sp': []}
 if os.path.exists(os.path.join(INDUK, 'kelompok_DK27_M1.csv')):
@@ -103,19 +103,22 @@ if os.path.exists(th):
     for i, (kname, rows) in enumerate(kel_g.items()):
         hue = (i * 24) % 360
         li = ''.join('<li><span><code>' + _h.escape(r['rantaian'].split(' ')[0]) + '</code> ' + _h.escape(r['rantaian'].split(' ', 1)[1] if ' ' in r['rantaian'] else '') +
-                      '</span><em>' + _h.escape(r['bidang']) + ' &middot; ' + str(sum(len(r['cells'][c]) for c in COLS)) + ' SK</em></li>' for r in rows)
+                      '</span><em>' + _h.escape(r['bidang_bengkel']) + ' / ' + _h.escape(r['bidang']) + ' &middot; ' + str(sum(len(r['cells'][c]) for c in COLS)) + ' SK</em></li>' for r in rows)
         kt.append('<div class="kg" style="background:hsla(%d,60%%,55%%,.10)"><h4>%s</h4><ul>%s</ul></div>' % (hue, _h.escape(kname), li))
     import excel as _ex
-    pb_bid, pb_c, pb_tot = _ex.pemberatan(inv, kel)
-    pbh = ['<table class="pb"><thead><tr><th>Bidang</th>' + ''.join('<th>%s</th>' % x for x in _ex.PB_COLS) + '</tr></thead><tbody>']
-    for b in pb_bid:
-        cells = ''
-        for x in _ex.PB_COLS:
-            n = pb_c.get((b, x), 0); pct = 100 * n / pb_tot[x] if pb_tot[x] else 0
-            cells += '<td%s><span class="pbv" style="--p:%.0f%%"><b>%.0f%%</b><small>%d SP</small></span></td>' % (' class="hi"' if pct >= 40 else '', pct, pct, n)
-        pbh.append('<tr><th>%s</th>%s</tr>' % (_h.escape(b), cells))
-    pbh.append('<tr class="tot"><th>Jumlah SP</th>' + ''.join('<td>%d</td>' % pb_tot[x] for x in _ex.PB_COLS) + '</tr></tbody></table>')
-    pb_html = ''.join(pbh)
+    def _pb_html(lensa):
+        pb_bid, pb_c, pb_tot = _ex.pemberatan(inv, kel, lensa)
+        pbh = ['<table class="pb"><thead><tr><th>Bidang</th>' + ''.join('<th>%s</th>' % x for x in _ex.PB_COLS) + '</tr></thead><tbody>']
+        for b in pb_bid:
+            cells = ''
+            for x in _ex.PB_COLS:
+                n = pb_c.get((b, x), 0); pct = 100 * n / pb_tot[x] if pb_tot[x] else 0
+                cells += '<td%s><span class="pbv" style="--p:%.0f%%"><b>%.0f%%</b><small>%d SP</small></span></td>' % (' class="hi"' if pct >= 40 else '', pct, pct, n)
+            pbh.append('<tr><th>%s</th>%s</tr>' % (_h.escape(b), cells))
+        pbh.append('<tr class="tot"><th>Jumlah SP</th>' + ''.join('<td>%d</td>' % pb_tot[x] for x in _ex.PB_COLS) + '</tr></tbody></table>')
+        return ''.join(pbh)
+    pb_html = _pb_html('bk')
+    pb_html_am = _pb_html('am')
     from collections import Counter as _C
     kc = _C((r['klasifikasi'], r['keutamaan']) for r in klas)
     KL = ['KRITIKAL', 'PENTING', 'SOKONGAN', 'DALAMAN AM', 'TIADA PRASYARAT']; KU = ['TINGGI', 'SEDERHANA', 'RENDAH']
@@ -132,7 +135,7 @@ if os.path.exists(th):
 
     rep = {
         '__S_SP__': str(len(inv)), '__S_SK__': str(len(kel)), '__S_KEL__': str(len(kel_g)), '__S_BEN__': str(len(mx)),
-        '__S_BID__': str(len({r['bidang'] for r in mx})), '__S_PAU__': str(len(pall)),
+        '__S_BID__': str(len({r['bidang_bengkel'] for r in mx})), '__S_BIDAM__': str(len({r['bidang'] for r in mx})), '__S_PAU__': str(len(pall)),
         '__S_DKSP__': str(len(dk['sp'])), '__S_DKST__': str(len(dk['st'])),
         '__J_SAMBUNGAN__': str(jc['SAMBUNGAN']), '__J_GENERALISASI__': str(jc['GENERALISASI']), '__J_ALAT__': str(jc['ALAT']),
         '__J_NOTASI__': str(jc['NOTASI']), '__J_TIADA__': str(jc['TIADA PRASYARAT']),
@@ -140,6 +143,7 @@ if os.path.exists(th):
         '__H_Y__': str(sum(1 for r in inv if r['perlu_semak_visual'] == 'Y')), '__H_LOW__': str(sum(1 for l in pall if l['keyakinan'] == 'rendah')),
         '__KTABLE__': ''.join(kt),
         '__PEMBERATAN__': pb_html,
+        '__PEMBERATAN_AM__': pb_html_am,
         '__KLAS__': klas_html,
     }
     for k, v in rep.items():

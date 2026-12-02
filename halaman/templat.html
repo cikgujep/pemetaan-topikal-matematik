@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
+/* Lensa bidang bersama: 'bk' = bidang bengkel (DSKP Matematik, lalai), 'am' = bidang Matematik Tambahan. Kunci: pt-lensa */
+(function(){var K='pt-lensa',v='bk';try{v=localStorage.getItem(K)||'bk'}catch(e){}if(v!=='am')v='bk';
+function tell(){try{document.dispatchEvent(new CustomEvent('pt-lensa'))}catch(e){}}
+window.ptLensa={get:function(){return v},label:function(){return v==='am'?'Matematik Tambahan':'Bengkel'},
+ set:function(n,quiet){v=(n==='am'?'am':'bk');try{localStorage.setItem(K,v)}catch(e){}tell();if(!quiet){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'pt-lensa',v:v},'*')}catch(e){}}},
+ toggle:function(){this.set(v==='am'?'bk':'am')}};
+window.addEventListener('message',function(e){if(e.data&&e.data.type==='pt-lensa-set'){window.ptLensa.set(e.data.v,true)}});})();
+</script>
+<script>
 /* Tema bersama (Auto/Terang/Gelap) untuk Panduan, Peta Topikal dan Pembentangan. Kunci: pt-theme */
 (function(){var K='pt-theme',v='auto';function ap(x){var r=document.documentElement;if(x==='light'||x==='dark')r.setAttribute('data-theme',x);else r.removeAttribute('data-theme')}
 try{v=localStorage.getItem(K)||'auto'}catch(e){}ap(v);
@@ -325,6 +334,7 @@ td.dkc{background:color-mix(in srgb,var(--dk) 6%,transparent)}
 .kls.sokongan{color:var(--m);border-color:var(--m)}
 .kls.dalaman-am{color:var(--am);border-color:var(--am)}
 .kls.tiada-prasyarat{color:var(--muted);border-color:var(--muted);border-style:dashed}
+.lensbtn b{color:var(--m)}
 </style>
 </head>
 <body>
@@ -345,7 +355,7 @@ td.dkc{background:color-mix(in srgb,var(--dk) 6%,transparent)}
     </div>
     <div class="navmore" id="navmore"><div class="navmore-in">
     <div class="bidrow" id="bidbar" role="group" aria-label="Bidang"></div>
-    <div class="bidrow" style="margin-top:6px"><label class="dktog" for="f-dk"><input type="checkbox" id="f-dk"> <span>DK2027</span><small>Kurikulum baharu T1</small></label><button class="btn" type="button" id="b-theme" title="Tema: Auto ikut sistem, Terang atau Gelap. Berlaku untuk seluruh sistem.">Tema</button><a class="btn" id="b-xlsx" href="pemetaan_topikal.xlsx" download title="Muat turun semua data pemetaan dalam Excel">Excel</a><input type="search" id="f-q" placeholder="Cari id, tajuk, teks SP, catatan atau bukti" aria-label="Carian teks"></div>
+    <div class="bidrow" style="margin-top:6px"><label class="dktog" for="f-dk"><input type="checkbox" id="f-dk"> <span>DK2027</span><small>Kurikulum baharu T1</small></label><button class="btn lensbtn" type="button" id="b-lensa" title="Tukar lensa bidang: Bengkel (DSKP Matematik) atau Matematik Tambahan. Berlaku untuk seluruh sistem.">Bidang</button><button class="btn" type="button" id="b-theme" title="Tema: Auto ikut sistem, Terang atau Gelap. Berlaku untuk seluruh sistem.">Tema</button><a class="btn" id="b-xlsx" href="pemetaan_topikal.xlsx" download title="Muat turun semua data pemetaan dalam Excel">Excel</a><input type="search" id="f-q" placeholder="Cari id, tajuk, teks SP, catatan atau bukti" aria-label="Carian teks"></div>
     <div class="active" id="active" aria-live="polite"></div>
     </div></div>
   </div>
@@ -402,8 +412,17 @@ const skOf=id=>{const m=/^(.*-B\d+)-SP(\d+\.\d+)\.\d+$/.exec(id);return m?m[1]+'
 const spById={}, spBySk={}, K={};
 D.inv.forEach(r=>{spById[r.id_nod]=r;const s=skOf(r.id_nod);(spBySk[s]=spBySk[s]||[]).push(r)});
 D.kel.forEach(r=>{K[r.id_sk]=r});
-const threads=D.mx.map((r,i)=>({i,kelompok:r.kelompok,rantaian:r.rantaian,bidang:r.bidang,cells:r.cells}));
-const bidangList=[];threads.forEach(t=>{if(!bidangList.includes(t.bidang))bidangList.push(t.bidang)});
+const threads=D.mx.map((r,i)=>({i,kelompok:r.kelompok,rantaian:r.rantaian,bidang:r.bidang,bidangAM:r.bidang,bidangBK:r.bidang_bengkel||r.bidang,cells:r.cells}));
+const bidangList=[];
+const BK_ORDER=['Nombor dan Operasi','Perkaitan dan Algebra','Sukatan dan Geometri','Statistik dan Kebarangkalian','Matematik Diskret'];
+function applyLensa(){
+  const am=ptLensa.get()==='am';
+  threads.forEach(t=>{t.bidang=am?t.bidangAM:t.bidangBK});
+  Object.values(K).forEach(k=>{if(k.bidang_am===undefined)k.bidang_am=k.bidang;k.bidang=am?k.bidang_am:(k.bidang_bengkel||k.bidang_am)});
+  bidangList.length=0;
+  if(!am)BK_ORDER.forEach(b=>{if(threads.some(t=>t.bidang===b))bidangList.push(b)});
+  threads.forEach(t=>{if(!bidangList.includes(t.bidang))bidangList.push(t.bidang)});
+}
 const skThread={};
 threads.forEach(t=>COLS.forEach(c=>t.cells[c].forEach(sk=>{skThread[sk]=t})));
 const kelompokList=[];threads.forEach(t=>{if(!kelompokList.includes(t.kelompok))kelompokList.push(t.kelompok)});
@@ -680,7 +699,7 @@ function openPanel(sk,fromBack){
   h+='<h4>Kelompok dan kemahiran</h4><dl class="kv">'
     +'<dt>Kelompok utama</dt><dd>'+esc(k.kelompok_utama)+'</dd><dt>Kelompok sekunder</dt><dd>'+esc(k.kelompok_sekunder||'(kosong dalam fail)')+'</dd>'
     +'<dt>Rantaian konsep</dt><dd>'+esc(k.rantaian_konsep)+(f?'<div>'+pills(t)+'</div>':'')
-    +(RANTAIAN_NOTA[(k.rantaian_konsep||'').split(' ')[0]]?'<div class="lab" style="margin-top:4px"><span class="tag-inf">[INFERENS]</span>'+esc(RANTAIAN_NOTA[k.rantaian_konsep.split(' ')[0]])+'</div>':'')+'</dd><dt>Bidang (projek)</dt><dd><span class="tag-inf">[INFERENS]</span>'+esc(k.bidang||'(kosong dalam fail)')+'</dd>'
+    +(RANTAIAN_NOTA[(k.rantaian_konsep||'').split(' ')[0]]?'<div class="lab" style="margin-top:4px"><span class="tag-inf">[INFERENS]</span>'+esc(RANTAIAN_NOTA[k.rantaian_konsep.split(' ')[0]])+'</div>':'')+'</dd><dt>Bidang (lensa Bengkel)</dt><dd><span class="tag-inf">[INFERENS]</span>'+esc(k.bidang_bengkel||'(kosong dalam fail)')+'</dd><dt>Bidang (lensa Matematik Tambahan)</dt><dd><span class="tag-inf">[INFERENS]</span>'+esc(k.bidang_am||k.bidang||'(kosong dalam fail)')+'</dd>'
     +klasDl(sk)+'<dt>Bidang Pembelajaran DSKP</dt><dd><span class="tag-dat">DSKP</span>'+esc(k.bidang_dskp||'(kosong dalam fail)')+' <span class="count">(aras bab)</span></dd>'
     +'<dt>Kemahiran utama</dt><dd>'+esc(k.kemahiran_utama)+'</dd><dt>Kemahiran sekunder</dt><dd>'+esc(k.kemahiran_sekunder||'(kosong dalam fail)')+'</dd>'
     +'<dt>Peranan</dt><dd>'+esc(k.peranan)+'</dd><dt>Bukti</dt><dd>'+esc(k.bukti)+'</dd><dt>Sumber</dt><dd>'+esc(k.sumber)+'</dd>'
@@ -840,7 +859,9 @@ function renderFoot(){
 
 /* ===== Kawalan ===== */
 let activeTab='lorong';
+let lensaApplied=null;
 function render(){
+  if(lensaApplied!==ptLensa.get()){applyLensa();lensaApplied=ptLensa.get();if(st.bid&&!bidangList.includes(st.bid))st.bid='';}
   computeFlags();
   renderKPIs();renderBidBar();renderActive();
   if(activeTab==='lorong')renderLorong();
@@ -861,6 +882,7 @@ function goChain(id){
   if(location.hash!=='#rantaian')location.hash='rantaian';else setTab('rantaian');
 }
 function initControls(){
+  applyLensa();lensaApplied=ptLensa.get();
   fillSelect($('#f-bid'),'Semua bidang',bidangList);
   fillSelect($('#f-kel'),'Semua kelompok',kelompokList);
   const kem=[...new Set(D.kel.flatMap(k=>[k.kemahiran_utama,k.kemahiran_sekunder]).filter(Boolean))].sort();
@@ -928,6 +950,8 @@ setTab(location.hash?location.hash.slice(1):'lorong');
 
 /* Butang Excel: dalam hab (iframe) minta hab memuat turun fail terbenam; secara berdiri sendiri guna fail .xlsx di sebelah halaman */
 (function(){var b=document.getElementById('b-xlsx');if(!b)return;b.addEventListener('click',function(e){if(window.parent&&window.parent!==window){e.preventDefault();window.parent.postMessage({type:'pt-xlsx'},'*')}})})();
+
+(function(){var b=document.getElementById('b-lensa');function l(){b.innerHTML='Bidang: <b>'+ptLensa.label()+'</b>'}l();b.addEventListener('click',function(){ptLensa.toggle()});document.addEventListener('pt-lensa',function(){l();render()})})();
 </script>
 </body>
 </html>

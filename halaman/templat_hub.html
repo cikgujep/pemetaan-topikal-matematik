@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
+/* Lensa bidang bersama: 'bk' = bidang bengkel (DSKP Matematik, lalai), 'am' = bidang Matematik Tambahan. Kunci: pt-lensa */
+(function(){var K='pt-lensa',v='bk';try{v=localStorage.getItem(K)||'bk'}catch(e){}if(v!=='am')v='bk';
+function tell(){try{document.dispatchEvent(new CustomEvent('pt-lensa'))}catch(e){}}
+window.ptLensa={get:function(){return v},label:function(){return v==='am'?'Matematik Tambahan':'Bengkel'},
+ set:function(n,quiet){v=(n==='am'?'am':'bk');try{localStorage.setItem(K,v)}catch(e){}tell();if(!quiet){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'pt-lensa',v:v},'*')}catch(e){}}},
+ toggle:function(){this.set(v==='am'?'bk':'am')}};
+window.addEventListener('message',function(e){if(e.data&&e.data.type==='pt-lensa-set'){window.ptLensa.set(e.data.v,true)}});})();
+</script>
+<script>
 /* Tema bersama (Auto/Terang/Gelap) untuk Panduan, Peta Topikal dan Pembentangan. Kunci: pt-theme */
 (function(){var K='pt-theme',v='auto';function ap(x){var r=document.documentElement;if(x==='light'||x==='dark')r.setAttribute('data-theme',x);else r.removeAttribute('data-theme')}
 try{v=localStorage.getItem(K)||'auto'}catch(e){}ap(v);
@@ -257,6 +266,10 @@ details.kt table{font-size:13px}
     <a href="#pembentangan" data-v="pembentangan">Pembentangan</a>
   </div>
   <button type="button" class="xl" id="b-xlsx" title="Muat turun semua data pemetaan dalam satu fail Excel">Muat turun Excel</button>
+  <div class="seg" role="group" aria-label="Lensa bidang untuk seluruh sistem">
+    <button type="button" data-ln="bk" title="Lima bidang DSKP Matematik yang dipakai dalam bengkel">Bidang bengkel</button>
+    <button type="button" data-ln="am" title="Enam bidang lensa Matematik Tambahan">Bidang AM</button>
+  </div>
   <div class="seg" role="group" aria-label="Tema untuk seluruh sistem">
     <button type="button" data-th="auto" title="Ikut tetapan sistem peranti">Auto</button>
     <button type="button" data-th="light">Terang</button>
@@ -275,7 +288,7 @@ details.kt table{font-size:13px}
     <a href="#p-k">5. Senarai kod K</a>
     <a href="#p-pautan">6. Pautan dan jenis hubungan</a>
     <a href="#p-penanda">7. Mula baharu dan Jeda</a>
-    <a href="#p-bidang">8. Bidang projek lawan DSKP</a>
+    <a href="#p-bidang">8. Dua lensa bidang</a>
     <a href="#p-dk">9. DK2027</a>
     <a href="#p-guna">10. Cara guna Peta Topikal</a>
     <a href="#p-pers">11. Cara guna Pembentangan</a>
@@ -292,7 +305,7 @@ details.kt table{font-size:13px}
         <div class="stat"><b>__S_SK__</b><span>Standard Kandungan</span></div>
         <div class="stat"><b>__S_KEL__</b><span>Kelompok</span></div>
         <div class="stat"><b>__S_BEN__</b><span>Rantaian konsep</span></div>
-        <div class="stat"><b>__S_BID__</b><span>Bidang</span></div>
+        <div class="stat"><b>__S_BID__</b><span>Bidang bengkel (DSKP)</span></div>
         <div class="stat"><b>__S_PAU__</b><span>Pautan SP ke SP</span></div>
         <div class="stat"><b>__S_DKSP__</b><span>SP DK2027 (T1)</span></div>
       </div>
@@ -335,9 +348,11 @@ details.kt table{font-size:13px}
       <h4 class="pbh">Klasifikasi topik prasyarat: SK Matematik Tambahan <span class="tag i">INFERENS</span></h4>
       <div class="tw">__KLAS__</div>
       <p class="pbn"><b>Kriteria.</b> KRITIKAL: sekurang-kurangnya satu pautan kuat SAMBUNGAN, GENERALISASI atau NOTASI daripada SP Matematik. PENTING: pautan konsep sederhana atau ALAT kuat. SOKONGAN: ALAT sederhana atau lemah, atau kaitan lemah. DALAMAN AM: prasyarat hanya daripada SK AM lain. TIADA PRASYARAT: tiada SP Matematik sebagai prasyarat. <b>Keutamaan</b> (kohort KSSM semasa): TINGGI bagi KRITIKAL yang prasyaratnya diajar dalam tahun yang sama atau sumber Matematik terakhirnya dua tahun atau lebih sebelumnya. Kesan DK2027 tidak dikira dalam keutamaan.</p>
-      <h4 class="pbh">Pemberatan bidang mengikut bilangan SP <span class="tag i">INFERENS</span></h4>
+      <h4 class="pbh">Pemberatan bidang mengikut bilangan SP: lensa Bengkel <span class="tag i">INFERENS</span></h4>
       <div class="tw">__PEMBERATAN__</div>
-      <p class="pbn">Bidang ialah bidang projek pada aras rantaian. Statistik T4 tinggi (60%) kerana Set, Logik dan Rangkaian dikira dalam Statistik. AM4 dan AM5 termasuk bab elektif. Sel berwarna: 40% atau lebih.</p>
+      <p class="pbn">SP Matematik ikut Bidang Pembelajaran DSKP bab masing-masing [DSKP]. SP Matematik Tambahan dipadankan: Algebra dan Kalkulus ke Perkaitan dan Algebra, Geometri dan Trigonometri ke Sukatan dan Geometri, Statistik ke Statistik dan Kebarangkalian [INFERENS]. AM4 dan AM5 termasuk bab elektif. Sel berwarna: 40% atau lebih.</p>
+      <details class="kt"><summary>Pemberatan mengikut lensa Matematik Tambahan (__S_BIDAM__ bidang projek)</summary><div class="tw">__PEMBERATAN_AM__</div>
+      <p class="pbn">Bidang projek pada aras rantaian. Statistik T4 tinggi kerana Set, Logik dan Rangkaian diletak dalam Statistik dalam lensa ini.</p></details>
 
       <h3>Perbincangan akhir bengkel</h3>
       <div class="hasil">
@@ -429,14 +444,22 @@ details.kt table{font-size:13px}
     </section>
 
     <section class="card glass" id="p-bidang">
-      <h2>8. Bidang projek lawan bidang DSKP</h2>
-      <p>Lima daripada enam bidang projek (Algebra, Geometri, Kalkulus, Trigonometri, Statistik) ialah Bidang Pembelajaran rasmi DSKP <b>Matematik Tambahan</b>. "Pengurusan Kewangan" ialah nama projek. DSKP Matematik memakai lima bidang lain: Nombor dan Operasi, Perkaitan dan Algebra, Sukatan dan Geometri, Statistik dan Kebarangkalian, Matematik Diskret. Panel butiran memaparkan kedua-duanya.</p>
-      <h3>Prinsip penetapan bidang <span class="tag i">INFERENS</span></h3>
+      <h2>8. Dua lensa bidang</h2>
+      <p>Sistem memakai dua lensa bidang. Tukar lensa dengan butang <b>Bidang bengkel / Bidang AM</b> pada bar atas, atau butang <b>Bidang</b> dalam Peta dan Pembentangan. Pilihan berlaku untuk seluruh sistem dan diingat.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Lensa</th><th>Bidang</th><th>Asas</th></tr></thead>
+        <tbody>
+          <tr><td><b>Bengkel</b> (lalai)</td><td>Nombor dan Operasi, Perkaitan dan Algebra, Sukatan dan Geometri, Statistik dan Kebarangkalian, Matematik Diskret</td><td>Bidang Pembelajaran DSKP Matematik [DSKP]. Rantaian diberi bidang majoriti nod Matematiknya; rantaian Matematik Tambahan sahaja dipadankan (Algebra dan Kalkulus ke Perkaitan dan Algebra, Geometri dan Trigonometri ke Sukatan dan Geometri, Statistik ke Statistik dan Kebarangkalian) [INFERENS].</td></tr>
+          <tr><td><b>Matematik Tambahan</b></td><td>Algebra, Geometri, Trigonometri, Statistik, Pengurusan Kewangan, Kalkulus</td><td>Lima daripadanya ialah Bidang Pembelajaran DSKP Matematik Tambahan; Pengurusan Kewangan ialah nama projek. Sesuai untuk melihat kesinambungan ke Matematik Tambahan [INFERENS].</td></tr>
+        </tbody>
+      </table></div>
+      <p>Panel butiran sentiasa memaparkan kedua-dua bidang serta bidang DSKP bab. Satu rantaian bercampur dalam lensa Bengkel: K05a (5 SK Perkaitan dan Algebra, 1 SK Sukatan dan Geometri) diletak dalam Perkaitan dan Algebra.</p>
+      <h3>Prinsip lensa Matematik Tambahan <span class="tag i">INFERENS</span></h3>
       <p>Bidang rantaian ikut bidang DSKP Matematik Tambahan bagi konsep yang sama; jika konsep itu tiada dalam AM atau wujud pada aras yang berbeza secara asas, ikut kandungannya.</p>
       <ul>
         <li><b>K15a</b> Laju, pecutan, graf gerakan: Algebra. Tiada konsep had, terbitan atau kamiran.</li>
         <li><b>K11b</b> Matriks: Algebra. Matriks tiada dalam DSKP AM; semua SP ialah operasi.</li>
-        <li><b>K13a hingga K13c</b> Set, Logik, Rangkaian: kekal Statistik atas keputusan pengguna. Ini pengecualian kepada prinsip; DSKP meletakkannya dalam Matematik Diskret.</li>
+        <li><b>K13a hingga K13c</b> Set, Logik, Rangkaian: Statistik dalam lensa AM (keputusan pengguna); Matematik Diskret dalam lensa Bengkel.</li>
       </ul>
     </section>
 
@@ -536,6 +559,16 @@ document.addEventListener('pt-theme',syncTheme);
 window.addEventListener('message',e=>{if(e.data&&e.data.type==='pt-theme'&&['auto','light','dark'].includes(e.data.v))ptTheme.set(e.data.v,true)});
 ['peta','pembentangan'].forEach(k=>document.getElementById('f-'+k).addEventListener('load',syncTheme));
 syncTheme();
+function syncLensa(){
+  const v=ptLensa.get();
+  document.querySelectorAll('[data-ln]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ln===v)));
+  ['peta','pembentangan'].forEach(k=>{const f=document.getElementById('f-'+k);try{f.contentWindow&&f.contentWindow.postMessage({type:'pt-lensa-set',v},'*')}catch(e){}});
+}
+document.querySelectorAll('[data-ln]').forEach(b=>b.addEventListener('click',()=>ptLensa.set(b.dataset.ln,true)));
+document.addEventListener('pt-lensa',syncLensa);
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='pt-lensa'&&['bk','am'].includes(e.data.v))ptLensa.set(e.data.v,true)});
+['peta','pembentangan'].forEach(k=>document.getElementById('f-'+k).addEventListener('load',syncLensa));
+syncLensa();
 function muatTurunExcel(){
   const s=document.getElementById('b64-xlsx').textContent.trim();if(!s){alert('Fail Excel tidak dijana semasa bina.');return}
   const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
