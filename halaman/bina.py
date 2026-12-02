@@ -61,6 +61,16 @@ if os.path.exists(tp):
         fh.write(t2.replace('__DATA__', js))
     print('Siap: pembentangan.html')
 
+# ===== Excel pemetaan =====
+xlsx_path = None
+try:
+    sys.path.insert(0, AKAR)
+    import excel as _excel
+    xlsx_path = _excel.jana(INDUK, os.path.join(AKAR, 'pemetaan_topikal.xlsx'))
+    print('Siap: pemetaan_topikal.xlsx')
+except ImportError as e:
+    print('Amaran: Excel tidak dijana (perlukan openpyxl):', e)
+
 # ===== Hab: Panduan + Peta Topikal + Pembentangan dalam satu fail =====
 import base64, html as _h, re as _re
 th = os.path.join(AKAR, 'templat_hub.html')
@@ -108,6 +118,10 @@ if os.path.exists(th):
     with open(out, encoding='utf-8') as fh: peta_html = fh.read()
     with open(os.path.join(AKAR, 'pembentangan.html'), encoding='utf-8') as fh: pers_html = fh.read()
     hub = hub.replace('__B64_PETA__', base64.b64encode(peta_html.encode('utf-8')).decode('ascii'))
+    xb = ''
+    if xlsx_path:
+        with open(xlsx_path, 'rb') as fh: xb = base64.b64encode(fh.read()).decode('ascii')
+    hub = hub.replace('__B64_XLSX__', xb)
     hub = hub.replace('__B64_PEMB__', base64.b64encode(pers_html.encode('utf-8')).decode('ascii'))
     with open(os.path.join(AKAR, 'pemetaan_topikal.html'), 'w', encoding='utf-8') as fh:
         fh.write(hub)

@@ -1,0 +1,162 @@
+"""Menjana pemetaan_topikal.xlsx daripada CSV projek. Dipanggil oleh bina.py.
+Hanya openpyxl (tiada rangkaian)."""
+import csv, os, re, datetime
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.utils import get_column_letter
+
+COLS = ['M1', 'M2', 'M3', 'M4', 'AM4', 'M5', 'AM5']
+TT = {'M1': 1, 'M2': 2, 'M3': 3, 'M4': 4, 'AM4': 4, 'M5': 5, 'AM5': 5}
+HDR_FILL = PatternFill('solid', fgColor='1D5F8F')
+HDR_FONT = Font(bold=True, color='FFFFFF')
+M_FILL = PatternFill('solid', fgColor='E1EDF6')
+AM_FILL = PatternFill('solid', fgColor='FBE8DA')
+DK_FILL = PatternFill('solid', fgColor='DCF3EA')
+FLAG_FILL = PatternFill('solid', fgColor='FFF1BD')
+KESAN_FILL = {'terputus': PatternFill('solid', fgColor='F8D7D4'), 'dilemahkan': FLAG_FILL,
+              'perlu semak': PatternFill('solid', fgColor='EEEEEE'), 'kekal': DK_FILL}
+THIN = Side(style='thin', color='C8D1D9')
+WRAP = Alignment(wrap_text=True, vertical='top')
+
+
+def _baca(induk, nama):
+    p = os.path.join(induk, nama)
+    if not os.path.exists(p):
+        return None
+    with open(p, encoding='utf-8-sig', newline='') as fh:
+        return list(csv.DictReader(fh))
+
+
+def _nilai(v):
+    if isinstance(v, str) and v[:1] in ('=', '+', '-', '@') and len(v) > 1 and not re.match(r'^-?\d', v):
+        return "'" + v  # elak ditafsir sebagai formula
+    return v
+
+
+def _helaian(wb, nama, baris, lajur=None, lebar=None, isi=None):
+    ws = wb.create_sheet(nama[:31])
+    if not baris:
+        ws.append(['Tiada data'])
+        return ws
+    lajur = lajur or list(baris[0].keys())
+    ws.append(lajur)
+    for r in baris:
+        ws.append([_nilai(r.get(k, '')) for k in lajur])
+    for c in ws[1]:
+        c.fill = HDR_FILL; c.font = HDR_FONT; c.alignment = Alignment(wrap_text=True, vertical='center')
+    ws.freeze_panes = 'B2'
+    ws.auto_filter.ref = ws.dimensions
+    for i, k in enumerate(lajur, 1):
+        mx = max([len(str(k))] + [len(str(r.get(k, ''))) for r in baris[:400]])
+        w = (lebar or {}).get(k) or min(60, max(10, mx * 0.9 if mx < 40 else 50))
+        ws.column_dimensions[get_column_letter(i)].width = w
+    for row in ws.iter_rows(min_row=2):
+        for c in row:
+            c.alignment = WRAP; c.border = Border(bottom=THIN)
+    if isi:
+        isi(ws, lajur)
+    return ws
+
+
+def jana(induk, keluar):
+    rd = lambda n: _baca(induk, n) or []
+    inv = []
+    for f in ['inventori_M1.csv', 'inventori_M2_M3.csv', 'inventori_M4_M5.csv', 'inventori_AM4_AM5.csv']:
+        inv += rd(f)
+    kel = rd('kelompok_topikal.csv'); mx = rd('matriks_topikal.csv'); pau = rd('pautan_AM4.csv') + rd('pautan_AM5.csv')
+    dkst = rd('kelompok_DK27_M1.csv'); dksp = rd('inventori_DK27_M1.csv'); waris = rd('pautan_warisan_DK27.csv')
+    lama = rd('pemetaan_M1_lama_ke_DK27.csv'); dari = rd('pemetaan_M1_DK27_dari_lama.csv')
+    K = {k['id_sk']: k for k in kel}
+    spid = {r['id_nod'] for r in inv}
+
+    def sko(i):
+        m = re.match(r'^(.*-B\d+)-SP(\d+\.\d+)\.\d+$', i)
+        return m.group(1) + '-SK' + m.group(2) if m else None
+
+    # Penanda rantaian (takrif sama dengan halaman)
+    rows = []
+    for r in mx:
+        cells = {c: [s.strip().split()[0] for s in r[c].split(';') if s.strip()] for c in COLS}
+        mine = {s for c in COLS for s in cells[c]}
+        mprim = sum(len(cells[c]) for c in COLS if c[0] == 'M')
+        anch = [l for l in pau if sko(l['nod_sasaran']) in mine and l['nod_sumber'] in spid and not l['nod_sumber'].startswith('AM')
+                and l['kekuatan'] == 'kuat' and l['jenis'] in ('SAMBUNGAN', 'GENERALISASI', 'NOTASI')]
+        occ = sorted({TT[c] for c in COLS if cells[c]})
+        gaps = [x for a, b in zip(occ, occ[1:]) for x in range(a + 1, b)]
+        o = {'Kelompok': r['kelompok'], 'Rantaian konsep': r['rantaian'], 'Bidang': r['bidang']}
+        for c in COLS:
+            o[c] = '\n'.join(s + ' ' + K.get(s, {}).get('standard_kandungan', '') for s in cells[c])
+        o['Mula baharu'] = 'Ya' if mprim == 0 and not anch else ''
+        o['Jeda'] = ', '.join('T%d' % x for x in gaps)
+        if dkst:
+            code = r['rantaian'].split(' ')[0]
+            o['M1 DK2027'] = '\n'.join(s['id_st'] + ' ' + re.sub(r'^\d+\.\d+\s*', '', s['subtajuk']) + (' (sekunder)' if s['rantaian_konsep'].split(' ')[0] != code else '')
+                                       for s in dkst if s['rantaian_konsep'].split(' ')[0] == code or (s.get('rantaian_sekunder') or '').split(' ')[0] == code)
+        rows.append(o)
+
+    wb = Workbook()
+    ws = wb.active; ws.title = 'Panduan'
+    tarikh = datetime.date.today().strftime('%d/%m/%Y')
+    teks = [
+        ('Pemetaan Topikal Matematik dan Matematik Tambahan', 'tajuk'),
+        ('Dijana daripada fail CSV projek pada ' + tarikh + '. Sumber kandungan: DSKP KSSM Matematik T1 hingga T5, Matematik Tambahan T4 dan T5, dan DK Matematik T1 (bermula 2027).', ''),
+        ('', ''),
+        ('Helaian', 'sub'),
+        ('Rantaian x Tingkatan: setiap rantaian konsep dengan SK bagi M1 hingga M5, AM4, AM5, penanda Mula baharu dan Jeda, serta subtajuk DK2027 T1.', ''),
+        ('SK: %d Standard Kandungan dengan kelompok, rantaian konsep, peranan, kemahiran, bidang projek dan bidang DSKP.' % len(kel), ''),
+        ('SP KSSM: %d Standard Pembelajaran.' % len(inv), ''),
+        ('Pautan: %d pautan SP Matematik ke SP Matematik Tambahan (sasaran sentiasa SP Matematik Tambahan).' % len(pau), ''),
+        ('DK27 Subtajuk, DK27 SP: Dokumen Kurikulum Matematik T1 (bermula 2027).', ''),
+        ('M1 lama ke DK27, DK27 dari lama: pemetaan SP M1 KSSM ke SP DK2027.', ''),
+        ('Pautan warisan DK27: kesan DK2027 T1 pada pautan bersumber SP M1 (kekal, perlu semak, dilemahkan, terputus dalam T1 sahaja).', ''),
+        ('', ''),
+        ('Cara membaca ID', 'sub'),
+        ('M1-B2-SK2.1 = Matematik T1, Bab 2, Standard Kandungan 2.1. B ialah Bab, bukan Bidang. SP menambah satu aras: M1-B2-SP2.1.1.', ''),
+        ('K01b = kelompok K01, rantaian konsep b. Kod K ialah pengelompokan projek, bukan istilah DSKP.', ''),
+        ('DK1-B7-ST7.3 = DK2027 T1, Bab 7, Subtajuk 7.3 (DK2027 tiada SK).', ''),
+        ('', ''),
+        ('Label', 'sub'),
+        ('[DSKP] ada dalam dokumen kurikulum. [INFERENS] rumusan projek; perlu disahkan guru. Kelompok, rantaian konsep, nama bidang projek, penanda dan kesan DK27 ialah [INFERENS].', ''),
+        ('Jenis hubungan: SAMBUNGAN, GENERALISASI, ALAT, NOTASI, TIADA PRASYARAT.', ''),
+        ('Mula baharu: rantaian tanpa nod Matematik dan tanpa pautan kuat bukan-ALAT daripada Matematik. Jeda: tingkatan kosong antara dua kemunculan; kekosongan kurikulum, bukan bukti murid lupa.', ''),
+        ('', ''),
+        ('Had', 'sub'),
+        ('Data belum diaudit sepenuhnya. Lajur perlu_semak_visual = Y bermaksud teks belum disemak lawan imej PDF. Pautan berkeyakinan rendah perlu disahkan guru.', ''),
+        ('Teks SP dan SK disalin daripada dokumen kurikulum Kementerian Pendidikan Malaysia.', ''),
+    ]
+    ws.column_dimensions['A'].width = 120
+    for i, (s, g) in enumerate(teks, 1):
+        c = ws.cell(row=i, column=1, value=s)
+        c.alignment = Alignment(wrap_text=True, vertical='top')
+        if g == 'tajuk': c.font = Font(bold=True, size=16, color='1D5F8F')
+        elif g == 'sub': c.font = Font(bold=True, size=12)
+
+    def isi_matriks(w, lajur):
+        for row in w.iter_rows(min_row=2):
+            for c in row:
+                k = lajur[c.column - 1]
+                if k in ('M1', 'M2', 'M3', 'M4', 'M5') and c.value: c.fill = M_FILL
+                elif k in ('AM4', 'AM5') and c.value: c.fill = AM_FILL
+                elif k == 'M1 DK2027' and c.value: c.fill = DK_FILL
+                elif k in ('Mula baharu', 'Jeda') and c.value: c.fill = FLAG_FILL
+        w.freeze_panes = 'D2'
+
+    lb = {c: 34 for c in COLS}; lb.update({'Kelompok': 22, 'Rantaian konsep': 30, 'Bidang': 13, 'Mula baharu': 10, 'Jeda': 10, 'M1 DK2027': 34})
+    _helaian(wb, 'Rantaian x Tingkatan', rows, lebar=lb, isi=isi_matriks)
+    _helaian(wb, 'SK', kel)
+    _helaian(wb, 'SP KSSM', inv, lebar={'standard_pembelajaran': 60, 'catatan': 60})
+    _helaian(wb, 'Pautan', pau)
+    if dkst:
+        _helaian(wb, 'DK27 Subtajuk', dkst)
+        _helaian(wb, 'DK27 SP', dksp, lebar={'standard_pembelajaran': 60, 'catatan': 60})
+    if lama: _helaian(wb, 'M1 lama ke DK27', lama)
+    if dari: _helaian(wb, 'DK27 dari lama', dari)
+    if waris:
+        def isi_w(w, lajur):
+            j = lajur.index('kesan') + 1
+            for row in w.iter_rows(min_row=2):
+                f = KESAN_FILL.get(row[j - 1].value)
+                if f: row[j - 1].fill = f
+        _helaian(wb, 'Pautan warisan DK27', waris, isi=isi_w)
+    wb.save(keluar)
+    return keluar

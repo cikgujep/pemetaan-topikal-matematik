@@ -197,6 +197,14 @@ tbody tr:hover{background:color-mix(in srgb,var(--m) 8%,transparent)}
 @media (max-width:900px){.hier i{flex-basis:18px}.hier div{flex-basis:44%}section.card{padding:20px}.doc{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 @media print{.readbar,.totop{display:none!important}.rv{opacity:1;transform:none}}
+
+/* Butang Excel */
+.xl{display:inline-flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,#1d6f42 55%,transparent);background:color-mix(in srgb,#1d6f42 14%,var(--surface));color:var(--ink);
+  font-weight:800;font-size:13px;padding:8px 14px;border-radius:12px;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.xl::before{content:"X";display:grid;place-items:center;width:20px;height:20px;border-radius:5px;background:#1d6f42;color:#fff;font-size:12px;font-weight:900}
+.xl:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(29,111,66,.25)}
+.xl[disabled]{opacity:.5;cursor:not-allowed}
+@media print{.xl{display:none!important}}
 </style>
 </head>
 <body>
@@ -208,6 +216,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--m) 8%,transparent)}
     <a href="#peta" data-v="peta">Peta Topikal</a>
     <a href="#pembentangan" data-v="pembentangan">Pembentangan</a>
   </div>
+  <button type="button" class="xl" id="b-xlsx" title="Muat turun semua data pemetaan dalam satu fail Excel">Muat turun Excel</button>
   <div class="seg" role="group" aria-label="Tema untuk seluruh sistem">
     <button type="button" data-th="auto" title="Ikut tetapan sistem peranti">Auto</button>
     <button type="button" data-th="light">Terang</button>
@@ -362,6 +371,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--m) 8%,transparent)}
         <li><b>Mula baharu dan Jeda</b>: senarai rantaian berpenanda, nod sebelum dan selepas jeda, anotasi pautan dan cadangan tindakan.</li>
       </ol>
       <p>Butang <b>Sembunyi menu</b> (atau kekunci <kbd>M</kbd>) melipat bar menu supaya jadual lebih luas; pilihan ini diingat. Penapis: butang bidang, carian teks, dan penapis lanjutan (kelompok, kemahiran, jenis hubungan, kekuatan, keyakinan, tingkatan). Jadual ringkasan di atas Lorong boleh diklik untuk menapis satu bidang dan satu tingkatan.</p>
+      <p>Butang <b>Muat turun Excel</b> (bar atas) memberi satu fail .xlsx dengan semua data: Rantaian x Tingkatan, SK, SP, pautan, DK2027 dan pemetaan lama ke baharu, beserta helaian Panduan.</p>
       <a class="go" href="#peta">Buka Peta Topikal</a>
     </section>
 
@@ -406,6 +416,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--m) 8%,transparent)}
 <div class="view" id="v-peta"><iframe id="f-peta" title="Peta Topikal" loading="lazy"></iframe></div>
 <div class="view" id="v-pembentangan"><iframe id="f-pembentangan" title="Pembentangan" allow="fullscreen" allowfullscreen loading="lazy"></iframe></div>
 
+<script type="text/plain" id="b64-xlsx">__B64_XLSX__</script>
 <script type="text/plain" id="b64-peta">__B64_PETA__</script>
 <script type="text/plain" id="b64-pembentangan">__B64_PEMB__</script>
 <script>
@@ -433,6 +444,15 @@ document.addEventListener('pt-theme',syncTheme);
 window.addEventListener('message',e=>{if(e.data&&e.data.type==='pt-theme'&&['auto','light','dark'].includes(e.data.v))ptTheme.set(e.data.v,true)});
 ['peta','pembentangan'].forEach(k=>document.getElementById('f-'+k).addEventListener('load',syncTheme));
 syncTheme();
+function muatTurunExcel(){
+  const s=document.getElementById('b64-xlsx').textContent.trim();if(!s){alert('Fail Excel tidak dijana semasa bina.');return}
+  const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([u],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const a=document.createElement('a');a.href=url;a.download='pemetaan_topikal.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+document.getElementById('b-xlsx').addEventListener('click',muatTurunExcel);
+if(!document.getElementById('b64-xlsx').textContent.trim())document.getElementById('b-xlsx').disabled=true;
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='pt-xlsx')muatTurunExcel()});
 window.addEventListener('hashchange',route);
 route();
 

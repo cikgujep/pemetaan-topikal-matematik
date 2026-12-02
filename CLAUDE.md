@@ -108,6 +108,8 @@ py bina.py
 
 Hasil utama untuk dikongsi: `pemetaan_topikal.html`, satu fail yang menggabungkan Panduan (daripada `templat_hub.html`, angka dikira oleh bina.py), Peta Topikal dan Pembentangan (kedua-duanya dibenam base64, dimuat dalam iframe apabila tab dibuka).
 
+Skrip juga menjana `pemetaan_topikal.xlsx` melalui `halaman/excel.py` (perlukan openpyxl): 10 helaian (Panduan, Rantaian x Tingkatan dengan penanda dan DK2027, SK, SP KSSM, Pautan, DK27 Subtajuk, DK27 SP, M1 lama ke DK27, DK27 dari lama, Pautan warisan DK27). Fail ini dibenam dalam hab untuk butang "Muat turun Excel"; butang Excel pada Peta meminta hab memuat turunnya, atau memaut ke fail .xlsx jika Peta dibuka sendiri.
+
 Skrip juga menulis `pembentangan.html` daripada `templat_pembentangan.html`: paparan pembentangan rantaian T1 hingga T5 (mod Gambaran dan Slaid, kekunci anak panah, Space untuk dedah tingkatan, suis DK2027). Penanda dikira dengan takrif yang sama.
 
 Skrip membaca CSV dalam folder induk, membenamkan semuanya sebagai JSON dalam `templat.html`, dan menulis `peta_topikal.html` (fail tunggal, tiada rangkaian diperlukan). Jangan guna pustaka luar atau CDN, kerana halaman mesti berdiri sendiri. Selepas mengubah templat, jalankan `bina.py` dan buka `peta_topikal.html` untuk menyemak. Penanda Mula baharu dan Jeda dikira dalam JavaScript daripada data, bukan ditulis tangan.

@@ -338,7 +338,7 @@ td.dkc{background:color-mix(in srgb,var(--dk) 6%,transparent)}
     </div>
     <div class="navmore" id="navmore"><div class="navmore-in">
     <div class="bidrow" id="bidbar" role="group" aria-label="Bidang"></div>
-    <div class="bidrow" style="margin-top:6px"><label class="dktog" for="f-dk"><input type="checkbox" id="f-dk"> <span>DK2027</span><small>Kurikulum baharu T1</small></label><button class="btn" type="button" id="b-theme" title="Tema: Auto ikut sistem, Terang atau Gelap. Berlaku untuk seluruh sistem.">Tema</button><input type="search" id="f-q" placeholder="Cari id, tajuk, teks SP, catatan atau bukti" aria-label="Carian teks"></div>
+    <div class="bidrow" style="margin-top:6px"><label class="dktog" for="f-dk"><input type="checkbox" id="f-dk"> <span>DK2027</span><small>Kurikulum baharu T1</small></label><button class="btn" type="button" id="b-theme" title="Tema: Auto ikut sistem, Terang atau Gelap. Berlaku untuk seluruh sistem.">Tema</button><a class="btn" id="b-xlsx" href="pemetaan_topikal.xlsx" download title="Muat turun semua data pemetaan dalam Excel">Excel</a><input type="search" id="f-q" placeholder="Cari id, tajuk, teks SP, catatan atau bukti" aria-label="Carian teks"></div>
     <div class="active" id="active" aria-live="polite"></div>
     </div></div>
   </div>
@@ -911,6 +911,9 @@ setTab(location.hash?location.hash.slice(1):'lorong');
   new MutationObserver(upd).observe(document.getElementById('active'),{childList:true,subtree:true});
   set(min);
 })();
+
+/* Butang Excel: dalam hab (iframe) minta hab memuat turun fail terbenam; secara berdiri sendiri guna fail .xlsx di sebelah halaman */
+(function(){var b=document.getElementById('b-xlsx');if(!b)return;b.addEventListener('click',function(e){if(window.parent&&window.parent!==window){e.preventDefault();window.parent.postMessage({type:'pt-xlsx'},'*')}})})();
 </script>
 </body>
 </html>
