@@ -205,6 +205,19 @@ tbody tr:hover{background:color-mix(in srgb,var(--m) 8%,transparent)}
 .xl:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(29,111,66,.25)}
 .xl[disabled]{opacity:.5;cursor:not-allowed}
 @media print{.xl{display:none!important}}
+
+/* Tujuan bengkel */
+.obj{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:10px 0 18px}
+.objc{position:relative;border-radius:16px;padding:16px 16px 14px 16px;border:1px solid var(--line);background:color-mix(in srgb,var(--solid) 55%,transparent);transition:transform .25s ease,box-shadow .25s ease;display:flex;flex-direction:column}
+.objc:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.12)}
+.objc b{font-size:16px;display:block;margin:6px 0 4px}
+.objc p{margin:4px 0;font-size:14px}
+.objc .objt{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px;margin-top:auto}
+.objc a{font-size:13px;font-weight:700;color:var(--m);text-decoration:none;margin-top:6px}
+.objc a::after{content:" →"}
+.objn{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--m),var(--am))}
+.rv.in .objc{animation:pop .45s ease both}
+.rv.in .objc:nth-child(2){animation-delay:.08s}.rv.in .objc:nth-child(3){animation-delay:.16s}
 </style>
 </head>
 <body>
@@ -244,7 +257,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--m) 8%,transparent)}
   </aside>
   <article>
     <header class="hero glass">
-      <div class="eyebrow">Alat guru &middot; KSSM dan DK2027</div>
+      <div class="eyebrow">Bengkel pemetaan &middot; Alat guru &middot; KSSM dan DK2027</div>
       <h1>Panduan Pemetaan Topikal</h1>
       <p>Peta kebergantungan konsep antara Matematik Tingkatan 1 hingga 5 dan Matematik Tambahan Tingkatan 4 dan 5, supaya murid tidak melihat Matematik Tambahan sebagai subjek berasingan. Peta ini alat guru: setiap dapatan patut boleh diterjemah kepada tindakan bilik darjah.</p>
       <div class="stats">
@@ -261,6 +274,22 @@ tbody tr:hover{background:color-mix(in srgb,var(--m) 8%,transparent)}
 
     <section class="card glass" id="p-tujuan">
       <h2>1. Tujuan</h2>
+      <h3>Tujuan bengkel pemetaan</h3>
+      <div class="obj">
+        <div class="objc"><span class="objn">1</span><b>Meneliti DSKP</b>
+          <p>Teks SK dan SP dibaca terus daripada DSKP: __S_SP__ SP KSSM dan __S_DKSP__ SP DK2027 T1. Setiap SP boleh dibuka dalam panel butiran dan helaian Excel <i>SP KSSM</i>.</p>
+          <p class="objt"><b>Tugasan bengkel:</b> sahkan __H_Y__ SP yang masih bertanda belum disemak lawan imej PDF.</p>
+          <a href="#peta">Buka Peta Topikal</a></div>
+        <div class="objc"><span class="objn">2</span><b>Memetakan Bidang</b>
+          <p>Pengelompokan topik mengikut bidang: __S_BEN__ rantaian konsep dalam __S_KEL__ kelompok dan __S_BID__ bidang. Butang bidang dan jadual ringkasan pada Lorong topikal menunjukkan bilangan SK setiap bidang mengikut tingkatan. Bidang DSKP dipaparkan bersebelahan sebagai rujukan.</p>
+          <p class="objt"><b>Tugasan bengkel:</b> sahkan penetapan bidang <span class="tag i">INFERENS</span>, termasuk pengecualian Set, Logik dan Rangkaian dalam Statistik.</p>
+          <a href="#p-bidang">Lihat prinsip bidang</a></div>
+        <div class="objc"><span class="objn">3</span><b>Menyelaras Kesinambungan</b>
+          <p>Penjajaran prasyarat Matematik Tambahan: __S_PAU__ pautan SP Matematik ke SP Matematik Tambahan, paparan Prasyarat SP, penanda Mula baharu dan Jeda, Pembentangan T1 hingga T5, dan kesan DK2027.</p>
+          <p class="objt"><b>Tugasan bengkel:</b> audit __H_LOW__ pautan berkeyakinan rendah dan pautan DK2027 yang perlu semak.</p>
+          <a href="#pembentangan">Buka Pembentangan</a></div>
+      </div>
+      <h3>Soalan yang dijawab oleh peta</h3>
       <p>Peta ini menjawab tiga soalan guru:</p>
       <ul>
         <li><b>Dari mana datangnya</b> sesuatu topik Matematik Tambahan dalam Matematik T1 hingga T5?</li>
