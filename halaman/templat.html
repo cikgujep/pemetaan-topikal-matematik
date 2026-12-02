@@ -302,6 +302,22 @@ td.dkc{background:color-mix(in srgb,var(--dk) 6%,transparent)}
 .dkx.kekal{color:var(--dk);border-color:var(--dk)}
 :root[data-theme="dark"] .dkx.terputus{color:#ff8a80;border-color:#ff8a80}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dkx.terputus{color:#ff8a80;border-color:#ff8a80}}
+
+/* Menu boleh dilipat */
+.navtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.navtop .tabs{margin-bottom:0}
+.navbtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
+.navbtn::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-135deg) translate(-2px,-2px);transition:transform .25s ease}
+.nav.min .navbtn::after{transform:rotate(45deg) translate(-2px,-2px)}
+.navmore{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s ease,opacity .25s ease;opacity:1;margin-top:10px}
+.navmore>*{min-height:0}
+.navmore{overflow:hidden}
+.nav.min .navmore{grid-template-rows:0fr;opacity:0;margin-top:0;pointer-events:none}
+.navmore-in{min-height:0;overflow:hidden}
+.navsum{font-size:12px;color:var(--muted);display:none}
+.nav.min .navsum{display:inline}
+.nav.min{padding-top:6px;padding-bottom:6px}
+@media print{.navbtn,.navsum{display:none!important}}
 </style>
 </head>
 <body>
@@ -311,14 +327,20 @@ td.dkc{background:color-mix(in srgb,var(--dk) 6%,transparent)}
   <section class="kpis" id="kpis" aria-label="Ringkasan"></section>
 
   <div class="nav" id="nav">
+    <div class="navtop">
     <div class="tabs" role="tablist" aria-label="Paparan">
       <button class="tab" role="tab" id="tab-lorong" data-tab="lorong" aria-selected="true">Lorong topikal</button>
       <button class="tab" role="tab" id="tab-rantaian" data-tab="rantaian" aria-selected="false">Prasyarat SP</button>
       <button class="tab" role="tab" id="tab-jeda" data-tab="jeda" aria-selected="false">Mula baharu dan Jeda</button>
     </div>
+    <span class="navsum" id="navsum" aria-live="polite"></span>
+    <button class="btn navbtn" type="button" id="b-nav" aria-expanded="true" aria-controls="navmore" title="Sembunyi atau tunjuk menu (kekunci M)">Sembunyi menu</button>
+    </div>
+    <div class="navmore" id="navmore"><div class="navmore-in">
     <div class="bidrow" id="bidbar" role="group" aria-label="Bidang"></div>
     <div class="bidrow" style="margin-top:6px"><label class="dktog" for="f-dk"><input type="checkbox" id="f-dk"> <span>DK2027</span><small>Kurikulum baharu T1</small></label><button class="btn" type="button" id="b-theme" title="Tema: Auto ikut sistem, Terang atau Gelap. Berlaku untuk seluruh sistem.">Tema</button><input type="search" id="f-q" placeholder="Cari id, tajuk, teks SP, catatan atau bukti" aria-label="Carian teks"></div>
     <div class="active" id="active" aria-live="polite"></div>
+    </div></div>
   </div>
 
   <details class="filters" id="filters">
@@ -870,6 +892,25 @@ syncControls();
 setTab(location.hash?location.hash.slice(1):'lorong');
 
 (function(){var b=document.getElementById('b-theme');function l(){b.textContent='Tema: '+ptTheme.label()}l();b.addEventListener('click',function(){ptTheme.cycle()});document.addEventListener('pt-theme',l)})();
+
+/* Menu boleh dilipat: butang, kekunci M, diingat dalam pelayar */
+(function(){
+  const nav=document.getElementById('nav'),b=document.getElementById('b-nav'),sum=document.getElementById('navsum');
+  let min=false;try{min=localStorage.getItem('pt-nav-min')==='1'}catch(e){}
+  function upd(){
+    const a=document.getElementById('active');const n=a?a.querySelectorAll('.af').length:0;
+    sum.textContent=n?n+' penapis aktif':'';
+  }
+  function set(v){
+    min=v;nav.classList.toggle('min',v);b.setAttribute('aria-expanded',String(!v));b.textContent=v?'Tunjuk menu':'Sembunyi menu';
+    document.getElementById('navmore').inert=v;upd();
+    try{localStorage.setItem('pt-nav-min',v?'1':'0')}catch(e){}
+  }
+  b.addEventListener('click',()=>set(!min));
+  document.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.matches('input,select,textarea')){e.preventDefault();set(!min)}});
+  new MutationObserver(upd).observe(document.getElementById('active'),{childList:true,subtree:true});
+  set(min);
+})();
 </script>
 </body>
 </html>
